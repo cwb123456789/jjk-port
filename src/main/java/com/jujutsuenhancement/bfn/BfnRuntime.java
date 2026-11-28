@@ -48,6 +48,16 @@ public final class BfnRuntime {
         runAs(p, cmd);
     }
 
+    /** sends an effect to one player without the CG recording seeing it (a replay) */
+    public static void rawFx(net.minecraft.server.level.ServerPlayer p, String op, double[] d, String s) {
+        com.jujutsuenhancement.net.ModNet.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new com.jujutsuenhancement.net.FxOncePacket(op, d, s));
+    }
+
+    /** a job that runs once per server tick until it returns true */
+    public static void afterEachTick(java.util.function.BooleanSupplier t) {
+        if (host != null) host.addTask(t);
+    }
+
     /** runs {@code r} after {@code n} ticks (system.runTimeout) */
     public static void afterTicks(int n, Runnable r) {
         if (host == null) return;
@@ -116,6 +126,7 @@ public final class BfnRuntime {
     @SubscribeEvent
     public static void onLogout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         PlayerInput.forget(event.getEntity().getUUID());
+        EngineCg.forget(event.getEntity().getUUID());
     }
 
     // ---------------------------------------------------------------------------------------------------------------- item use

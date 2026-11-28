@@ -226,12 +226,14 @@ public final class McHost implements Host {
     }
 
     static void send(ServerPlayer sp, String op, double[] d, String s) {
+        if (EngineCg.onSend(sp, op, d, s)) return;
         ModNet.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new FxOncePacket(op, d, s));
     }
 
     private void near(Ctx c, double x, double y, double z, double r, String op, double[] d, String s) {
         ServerLevel lv = level(c.dim());
         if (lv == null) return;
+        EngineCg.onNear(lv, x, y, z, r, op, d, s);
         ModNet.CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(x, y, z, r, lv.dimension())), new FxOncePacket(op, d, s));
     }
 
@@ -391,7 +393,9 @@ public final class McHost implements Host {
                 if (a.size() >= 2) {
                     String anim = a.get(1).startsWith("animation.") ? a.get(1).substring(10) : a.get(1);
                     for (Ent e : eng.select(a.get(0), c)) {
-                        if (e.handle() instanceof ServerPlayer sp) ModNet.playAnim(sp, anim, 0);
+                        if (e.handle() instanceof ServerPlayer sp) {
+                            if (!EngineCg.onAnim(sp, anim)) ModNet.playAnim(sp, anim, 0);
+                        }
                         else unknown("playanimation on a non-player");
                     }
                 }
