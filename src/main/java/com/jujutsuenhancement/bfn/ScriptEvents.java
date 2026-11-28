@@ -57,6 +57,11 @@ final class ScriptEvents {
             case "ds:backward2", "ds:backward5", "ds:leapbackwards", "ds:leapforwardss", "ds:dismantle_small", "sl:knockback", "ds:D1", "ds:D2", "ds:D3", "ds:D4", "ds:D5", "ds:D6",
                  "ds:granite_beam_green", "ds:granite_beam_purple", "ds:granite_beam_red", "ds:granite_beam_blue", "ds:granite_beam_blue_spread",
                  "ds:granite_beam_red_spread", "ds:granite_beam_green_spread", "ds:granite_beam_purple_spread" -> { }   // the Bedrock scripts have no handler: nothing happens there either
+            case "ds:sphere_fill" -> BlockFill.sphere(host, c, e, args);
+            case "ds:crater" -> BlockFill.crater(host, c, args);
+            case "ds:air_sphere" -> BlockFill.airSphere(host, c, args);
+            case "ds:blockplacer" -> BlockFill.blockPlacer(host, c, args);
+            case "ds:grid_fill" -> BlockFill.gridFill(host, c, args);
             case "ds:lightning" -> Lightning.run(host, c, args);
             case "ds:raycast" -> RayCast.run(host, eng, c, args);
             case "ds:trail_particle" -> TrailParticle.run(host, c, args);

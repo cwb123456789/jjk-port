@@ -148,7 +148,7 @@ public final class McHost implements Host {
 
     // ---------------------------------------------------------------------------------------------------------------- world
 
-    private ServerLevel level(int dim) {
+    ServerLevel level(int dim) {
         ResourceKey<Level> k = dim == 1 ? Level.NETHER : dim == 2 ? Level.END : Level.OVERWORLD;
         return server.getLevel(k);
     }
@@ -643,7 +643,7 @@ public final class McHost implements Host {
         }
     }
 
-    private BlockState state(String id) {
+    BlockState state(String id) {
         String n = bare(id);
         int br = n.indexOf('[');
         if (br >= 0) n = n.substring(0, br);
