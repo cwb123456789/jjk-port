@@ -30,6 +30,7 @@ final class CoreLoops {
     static void tick(McHost host, Engine eng, MinecraftServer server) {
         tick++;
         Scores sc = host.scores();
+        if (tick % 200 == 0) DamageRules.grantLoop(host, sc);
         boolean regen = ++regenTick >= 60;
         if (regen) regenTick = 0;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {

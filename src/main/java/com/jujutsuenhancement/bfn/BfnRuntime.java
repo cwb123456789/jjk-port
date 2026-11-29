@@ -53,6 +53,14 @@ public final class BfnRuntime {
         com.jujutsuenhancement.net.ModNet.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new com.jujutsuenhancement.net.FxOncePacket(op, d, s));
     }
 
+    static Scores scoresOrNull() {
+        return host == null ? null : host.scores();
+    }
+
+    static McHost hostOrNull() {
+        return host;
+    }
+
     /** a job that runs once per server tick until it returns true */
     public static void afterEachTick(java.util.function.BooleanSupplier t) {
         if (host != null) host.addTask(t);
