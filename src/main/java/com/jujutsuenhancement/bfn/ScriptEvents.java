@@ -61,6 +61,11 @@ final class ScriptEvents {
             case "ds:remove_brain_fry" -> BrainFry.remove(host, eng, c, args);
             case "ds:piercing_blood" -> PiercingBlood.start(host, eng, c, e, args);
             case "ds:piercing_blood_clear" -> PiercingBlood.clear(host, eng, c, e);
+            case "ds:ricochet_knockback" -> Ricochet.run(host, eng, c, e, args);
+            case "ds:line" -> SnipLine.run(host, c, e, args);
+            case "ds:clash_winner" -> DomainClash.winner(host, eng);
+            case "ds:standoff" -> DomainClash.standoff(host, eng, c, c.self());
+            case "ds:beamclash_seek" -> DomainClash.beamSeek(host, eng, c, c.self());
             case "ds:spawn_middle" -> SpawnMiddle.run(host, eng, c, e, args);
             case "ds:sphere_fill" -> BlockFill.sphere(host, c, e, args);
             case "ds:crater" -> BlockFill.crater(host, c, args);

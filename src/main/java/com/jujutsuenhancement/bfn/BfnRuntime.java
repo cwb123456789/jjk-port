@@ -92,6 +92,8 @@ public final class BfnRuntime {
         data = BfnData.get(server);
         host = new McHost(server, data.scores);
         engine = new Engine(host);
+        DomainClash.reset();
+        DomainClash.install(host, engine);
         roots = new ArrayList<>();
         String t = McHost.read("functions/tick.json");
         if (t == null) t = "{\"values\":[\"_scores\",\"_missions\",\"_self_cmds\",\"remove_scores\"]}";
