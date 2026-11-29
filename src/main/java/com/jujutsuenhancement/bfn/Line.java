@@ -35,7 +35,8 @@ public final class Line {
     public static Line parse(String raw) {
         Line ln = new Line(raw);
         // the pack has a few `positioned ^^^7run ...` (no space before run): Bedrock reads the number and goes on
-        List<String> w = Tok.words(raw.strip().replaceAll("([\\d.])run ", "$1 run ").replaceAll("\\](at|as|run|if|unless|positioned|rotated|facing|anchored) ", "] $1 "));
+        // `fill~5~5~5~-5~-5~-5 air`: the verb runs into the coordinates
+        List<String> w = Tok.words(raw.strip().replaceAll("\\b(fill|setblock|tp|teleport|summon|particle|clone|structure)(?=[~^])", "$1 ").replaceAll("([\\d.])run ", "$1 run ").replaceAll("\\](at|as|run|if|unless|positioned|rotated|facing|anchored) ", "] $1 "));
         w = Tok.splitCoords(w);
         int i = 0;
         while (i < w.size() && w.get(i).equals("execute")) {
