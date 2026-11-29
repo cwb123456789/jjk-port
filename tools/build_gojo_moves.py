@@ -138,6 +138,9 @@ VANILLA = {
 }
 
 VANILLA.update({
+    'place.sculk': 'minecraft:block.sculk.place', 'mob.blaze.death': 'minecraft:entity.blaze.death', 'mob.sheep.shear': 'minecraft:entity.sheep.shear',
+    'ambient.nether_wastes.loop': 'minecraft:ambient.nether_wastes.loop', 'ambient.nether_wastes.mood': 'minecraft:ambient.nether_wastes.mood',
+    'ambient.warped_forest.loop': 'minecraft:ambient.warped_forest.loop',
     'ambient.weather.lightning.impact': 'minecraft:entity.lightning_bolt.impact', 'beacon.ambient': 'minecraft:block.beacon.ambient',
     'beacon.power': 'minecraft:block.beacon.power_select', 'block.sniffer_egg.hatch': 'minecraft:block.sniffer_egg.hatch',
     'block.turtle_egg.break': 'minecraft:block.turtle_egg.break', 'bubble.down': 'minecraft:block.bubble_column.downwards_ambient',

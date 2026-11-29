@@ -349,6 +349,7 @@ public final class McHost implements Host {
         switch (ln.verb) {
             case "particle" -> particle(eng, c, a);
             case "playsound" -> playsound(eng, c, a);
+            case "structure" -> Structures.load(this, eng, c, a);
             case "stopsound" -> {
                 loadTables();
                 if (a.size() >= 2) {
