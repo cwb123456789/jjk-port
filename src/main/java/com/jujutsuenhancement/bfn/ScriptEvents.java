@@ -54,9 +54,13 @@ final class ScriptEvents {
             case "ds:regeneration" -> {
                 if (e instanceof net.minecraft.world.entity.LivingEntity le) le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 20, 6, false, false));
             }
-            case "ds:backward2", "ds:backward5", "ds:leapbackwards", "ds:leapforwardss", "ds:dismantle_small", "sl:knockback", "ds:D1", "ds:D2", "ds:D3", "ds:D4", "ds:D5", "ds:D6", "ds:dismantle", "ds:dismantle_quick", "ds:dismantle_quick2", "ds:wcs", "ds:wcs2",
+            case "ds:backward2", "ds:backward5", "ds:leapbackwards", "ds:leapforwardss", "ds:dismantle_small", "sl:knockback", "ds:D1", "ds:D2", "ds:D3", "ds:D4", "ds:D5", "ds:D6", "ds:D7", "ds:D8", "ds:D9", "ds:D10", "ds:dismantle", "ds:dismantle_quick", "ds:dismantle_quick2", "ds:wcs", "ds:wcs2",
                  "ds:granite_beam_green", "ds:granite_beam_purple", "ds:granite_beam_red", "ds:granite_beam_blue", "ds:granite_beam_blue_spread",
                  "ds:granite_beam_red_spread", "ds:granite_beam_green_spread", "ds:granite_beam_purple_spread" -> { }   // the Bedrock scripts have no handler: nothing happens there either
+            case "ds:brain_fry" -> BrainFry.apply(host, eng, c, args);
+            case "ds:remove_brain_fry" -> BrainFry.remove(host, eng, c, args);
+            case "ds:piercing_blood" -> PiercingBlood.start(host, eng, c, e, args);
+            case "ds:piercing_blood_clear" -> PiercingBlood.clear(host, eng, c, e);
             case "ds:spawn_middle" -> SpawnMiddle.run(host, eng, c, e, args);
             case "ds:sphere_fill" -> BlockFill.sphere(host, c, e, args);
             case "ds:crater" -> BlockFill.crater(host, c, args);
