@@ -23,6 +23,7 @@ public final class OnceFx {
                 mc.getSoundManager().play(new SimpleSoundInstance(new ResourceLocation(s), SoundSource.HOSTILE, global ? 1.0F : (float) vol, (float) d[4],
                         RandomSource.create(), false, 0, global ? SoundInstance.Attenuation.NONE : SoundInstance.Attenuation.LINEAR, d[0], d[1], d[2], global));
             }
+            case "T" -> mc.getSoundManager().stop(s.isEmpty() ? null : new ResourceLocation(s), null);
             case "PB" -> {
                 for (int i = 0; i + 2 < d.length; i += 3) FxShow.particleAt(s, d[i], d[i + 1], d[i + 2], 0.0F);
             }

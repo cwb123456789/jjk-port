@@ -29,6 +29,7 @@ public final class ModNet {
         CHANNEL.registerMessage(id++, HudPacket.class, HudPacket::encode, HudPacket::decode, HudPacket::handle);
         CHANNEL.registerMessage(id++, OpenFormPacket.class, OpenFormPacket::encode, OpenFormPacket::decode, OpenFormPacket::handle);
         CHANNEL.registerMessage(id++, FormResultPacket.class, FormResultPacket::encode, FormResultPacket::decode, FormResultPacket::handle);
+        CHANNEL.registerMessage(id++, PermPacket.class, PermPacket::encode, PermPacket::decode, PermPacket::handle);
     }
 
     /** playanimation: every player that can see {@code player}, and the player, plays {@code anim}. */

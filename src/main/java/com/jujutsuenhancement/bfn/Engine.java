@@ -367,6 +367,7 @@ public final class Engine {
         if (!s.props.isEmpty()) {
             for (Map.Entry<String, String> en : s.props.entrySet()) {
                 if (en.getKey().startsWith("has_property") && !propsMatch(e, en.getValue())) return false;
+                if (en.getKey().startsWith("haspermission") && !Perms.match(e, en.getValue())) return false;
             }
         }
         return true;

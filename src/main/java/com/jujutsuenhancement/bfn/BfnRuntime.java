@@ -129,6 +129,7 @@ public final class BfnRuntime {
     public static void onLogout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         PlayerInput.forget(event.getEntity().getUUID());
         EngineCg.forget(event.getEntity().getUUID());
+        Perms.forget(event.getEntity().getUUID());
     }
 
     // ---------------------------------------------------------------------------------------------------------------- item use

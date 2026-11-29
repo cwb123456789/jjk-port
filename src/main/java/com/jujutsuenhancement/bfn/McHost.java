@@ -43,8 +43,8 @@ import org.slf4j.Logger;
 public final class McHost implements Host {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String BASE = "/assets/jujutsuenhancement/bedrock/";
-    private static final Set<String> IGNORED = Set.of("gamerule", "tickingarea", "hud", "fog", "stopsound", "setmaxplayers", "kick", "deop", "op",
-            "dialogue", "w", "msg", "say", "mobevent", "me", "difficulty", "weather", "time", "setworldspawn", "ability", "inputpermission");
+    private static final Set<String> IGNORED = Set.of("gamerule", "tickingarea", "hud", "fog", "setmaxplayers", "kick", "deop", "op",
+            "dialogue", "w", "msg", "say", "mobevent", "me", "difficulty", "weather", "time", "setworldspawn", "ability");
 
     private static Map<String, JsonObject> entityDefs;
     private static Map<String, String> soundMap;
@@ -349,6 +349,13 @@ public final class McHost implements Host {
         switch (ln.verb) {
             case "particle" -> particle(eng, c, a);
             case "playsound" -> playsound(eng, c, a);
+            case "stopsound" -> {
+                loadTables();
+                if (a.size() >= 2) {
+                    String id = soundMap.get(a.get(1));
+                    if (id != null) for (ServerPlayer sp : players(eng, c, a.get(0))) send(sp, "T", new double[0], id);
+                } else if (a.size() == 1) for (ServerPlayer sp : players(eng, c, a.get(0))) send(sp, "T", new double[0], "");
+            }
             case "camerashake" -> {
                 // camerashake add <target> <intensity> <seconds> [type]
                 if (a.size() >= 4 && a.get(0).equals("add")) {
@@ -398,6 +405,12 @@ public final class McHost implements Host {
                         }
                         else unknown("playanimation on a non-player");
                     }
+                }
+            }
+            case "inputpermission" -> {
+                if (a.size() >= 4 && a.get(0).equals("set")) {
+                    boolean en = a.get(3).equals("enabled");
+                    for (Ent e : eng.select(a.get(1), c)) if (e.handle() instanceof ServerPlayer sp) Perms.set(sp, a.get(2), en);
                 }
             }
             default -> {
