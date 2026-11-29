@@ -186,6 +186,7 @@ public final class BfnRuntime {
         PlayerInput.tick(host, engine, server);
         engine.budget = 400_000;
         for (String r : roots) engine.runFunction(r, host.rootCtx());
+        CoreLoops.tick(host, engine, server);
         for (Object[] it : itemTags) {
             var p = (net.minecraft.world.entity.player.Player) it[0];
             p.removeTag((String) it[1]);
