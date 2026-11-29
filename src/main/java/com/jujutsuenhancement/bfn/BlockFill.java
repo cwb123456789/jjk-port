@@ -530,4 +530,100 @@ final class BlockFill {
             return end >= total;
         });
     }
+
+    // ---------------------------------------------------------------------------------------------------------------- shockwave
+
+    private static final int SW_RADIUS = 200, SW_CHUNK_MIN = 4, SW_CHUNK_MAX = 10, SW_FILL_UP = 80, SW_TICKS_PER_WAVE = 10, SW_CHUNKS_PER_WAVE = 3;
+    private static boolean swActive;
+    private static int swRadiusCap, swCurrent, swTick;
+    private static int swX, swY, swZ, swDim;
+    private static final java.util.Set<Long> SW_CLAIMED = new java.util.HashSet<>();
+    private static final java.util.ArrayDeque<int[]> SW_QUEUE = new java.util.ArrayDeque<>();
+
+    private static boolean swProtected(BlockState b) {
+        return b.is(Blocks.BEDROCK) || b.is(Blocks.COMMAND_BLOCK) || b.is(Blocks.CHAIN_COMMAND_BLOCK) || b.is(Blocks.REPEATING_COMMAND_BLOCK)
+                || b.is(Blocks.STRUCTURE_BLOCK) || b.is(Blocks.JIGSAW) || b.is(Blocks.END_PORTAL_FRAME) || b.is(Blocks.END_GATEWAY)
+                || b.is(Blocks.NETHER_PORTAL) || b.is(Blocks.END_PORTAL) || b.is(Blocks.BARRIER) || b.is(Blocks.LIGHT);
+    }
+
+    /** ds:shockwave: a wave front that grows 2 blocks every 10 ticks and clears columns of air along it (needs the sender's "griefable" tag) */
+    static void shockwave(McHost host, Ctx c, Entity src) {
+        if (swActive) {
+            if (src instanceof ServerPlayer p) p.sendSystemMessage(Component.translatable("text.shockwave.running"));
+            return;
+        }
+        if (!src.getTags().contains("griefable")) return;
+        swX = (int) Math.round(c.x());
+        swY = (int) Math.round(c.y());
+        swZ = (int) Math.round(c.z());
+        swDim = c.dim();
+        swActive = true;
+        swCurrent = 1;
+        swTick = 0;
+        SW_CLAIMED.clear();
+        SW_QUEUE.clear();
+        swRadiusCap = Math.max(4, (int) Math.round(SW_RADIUS * scale(host)));
+        host.addTask(() -> swTick(host));
+    }
+
+    /** the add-on's shockwave_stop has an empty body: nothing stops it before the radius cap */
+    static void shockwaveStop() {
+    }
+
+    private static boolean swTick(McHost host) {
+        if (!swActive) return true;
+        if (!griefable(host)) return false;
+        swTick++;
+        ServerLevel lv = host.level(swDim);
+        if (lv == null) return false;
+        if (!SW_QUEUE.isEmpty()) {
+            for (int i = 0; i < SW_CHUNKS_PER_WAVE && !SW_QUEUE.isEmpty(); i++) swFill(lv, SW_QUEUE.poll());
+            return false;
+        }
+        if (swTick % SW_TICKS_PER_WAVE != 0) return false;
+        if (swCurrent > swRadiusCap) {
+            return false;
+        }
+        int count = SW_CHUNKS_PER_WAVE * 2;
+        int attempts = count * 20;
+        List<int[]> found = new ArrayList<>();
+        for (int a = 0; a < attempts && found.size() < count; a++) {
+            double r = swCurrent - RND.nextDouble() * 2;
+            double phi = Math.acos(2 * RND.nextDouble() - 1), tht = RND.nextDouble() * 2 * Math.PI;
+            int cx = swX + (int) Math.round(r * Math.sin(phi) * Math.cos(tht));
+            int cz = swZ + (int) Math.round(r * Math.sin(phi) * Math.sin(tht));
+            long key = ((long) cx << 32) ^ (cz & 0xffffffffL);
+            if (SW_CLAIMED.contains(key)) continue;
+            int hw = SW_CHUNK_MIN + RND.nextInt(SW_CHUNK_MAX - SW_CHUNK_MIN + 1);
+            int x1 = cx - hw, x2 = cx + hw, y1 = swY, y2 = Math.min(320, swY + SW_FILL_UP), z1 = cz - hw, z2 = cz + hw;
+            boolean blocked = false;
+            int[][] corners = {{x1, y1, z1}, {x2, y2, z2}, {cx, y1, cz}};
+            for (int[] b : corners) {
+                BlockPos bp = new BlockPos(b[0], b[1], b[2]);
+                if (lv.isOutsideBuildHeight(bp) || !lv.hasChunkAt(bp) || swProtected(lv.getBlockState(bp))) {
+                    blocked = true;
+                    break;
+                }
+            }
+            if (blocked) continue;
+            for (int ix = x1; ix <= x2; ix += 2) for (int iz = z1; iz <= z2; iz += 2) SW_CLAIMED.add(((long) ix << 32) ^ (iz & 0xffffffffL));
+            SW_CLAIMED.add(key);
+            found.add(new int[] {x1, y1, z1, x2, y2, z2, cx, y1, cz});
+        }
+        SW_QUEUE.addAll(found);
+        swCurrent += 2;
+        return false;
+    }
+
+    private static void swFill(ServerLevel lv, int[] j) {
+        BlockPos centre = new BlockPos(j[6], j[7], j[8]);
+        if (!lv.hasChunkAt(centre) || swProtected(lv.getBlockState(centre))) return;
+        BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
+        for (int x = j[0]; x <= j[3]; x++) for (int y = j[1]; y <= j[4]; y++) for (int z = j[2]; z <= j[5]; z++) {
+            mp.set(x, y, z);
+            if (lv.isOutsideBuildHeight(mp) || !lv.hasChunkAt(mp)) continue;
+            if (!lv.getBlockState(mp).isAir()) set(lv, mp, Blocks.AIR.defaultBlockState());
+        }
+        lv.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, j[6] + 0.5, j[7] + 1, j[8] + 0.5, 1, 0, 0, 0, 0);
+    }
 }

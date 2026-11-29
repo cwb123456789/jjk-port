@@ -54,14 +54,17 @@ final class ScriptEvents {
             case "ds:regeneration" -> {
                 if (e instanceof net.minecraft.world.entity.LivingEntity le) le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 20, 6, false, false));
             }
-            case "ds:backward2", "ds:backward5", "ds:leapbackwards", "ds:leapforwardss", "ds:dismantle_small", "sl:knockback", "ds:D1", "ds:D2", "ds:D3", "ds:D4", "ds:D5", "ds:D6",
+            case "ds:backward2", "ds:backward5", "ds:leapbackwards", "ds:leapforwardss", "ds:dismantle_small", "sl:knockback", "ds:D1", "ds:D2", "ds:D3", "ds:D4", "ds:D5", "ds:D6", "ds:dismantle", "ds:dismantle_quick", "ds:dismantle_quick2", "ds:wcs", "ds:wcs2",
                  "ds:granite_beam_green", "ds:granite_beam_purple", "ds:granite_beam_red", "ds:granite_beam_blue", "ds:granite_beam_blue_spread",
                  "ds:granite_beam_red_spread", "ds:granite_beam_green_spread", "ds:granite_beam_purple_spread" -> { }   // the Bedrock scripts have no handler: nothing happens there either
+            case "ds:spawn_middle" -> SpawnMiddle.run(host, eng, c, e, args);
             case "ds:sphere_fill" -> BlockFill.sphere(host, c, e, args);
             case "ds:crater" -> BlockFill.crater(host, c, args);
             case "ds:air_sphere" -> BlockFill.airSphere(host, c, args);
             case "ds:blockplacer" -> BlockFill.blockPlacer(host, c, args);
             case "ds:grid_fill" -> BlockFill.gridFill(host, c, args);
+            case "ds:shockwave" -> BlockFill.shockwave(host, c, e);
+            case "ds:shockwave_stop" -> BlockFill.shockwaveStop();
             case "ds:lightning" -> Lightning.run(host, c, args);
             case "ds:raycast" -> RayCast.run(host, eng, c, args);
             case "ds:trail_particle" -> TrailParticle.run(host, c, args);
