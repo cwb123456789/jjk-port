@@ -42,10 +42,11 @@ public final class PlayerInput {
                 if (!sneak) sc.set("detect_doublesneak", key, 0);
             }
             flag(sc, key, st, 4, "detect_sprint", p.isSprinting());
-            float h = p.getHealth();
+            double scale = CoreLoops.healthScale(p);
+            float h = (float) (p.getHealth() * scale);
             int n = st[5];
             if (!p.isAlive() || h <= 0) n = 0;
-            else if (Math.abs(h - Math.round(h)) < 1e-4 && Math.round(h) >= 1 && Math.round(h) <= 10000) n = Math.round(h);
+            else if ((scale > 1.0 || Math.abs(h - Math.round(h)) < 1e-4) && Math.round(h) >= 1 && Math.round(h) <= 10000) n = Math.round(h);
             if (n != st[5]) {
                 st[5] = n;
                 sc.set("detect_health", key, n);
