@@ -58,7 +58,12 @@ public final class BfnEntityRenderer extends EntityRenderer<BfnEntity> {
             ResourceLocation tex = texturePath(layer.texture());
             RenderType rt;
             boolean bright = layer.fullBright();
-            if (mat.contains("additive") || mat.contains("outline")) {
+            boolean immediate = false;
+            if (BedrockRenderTypes.has(mat)) {
+                rt = BedrockRenderTypes.get(mat, tex);
+                bright |= BedrockRenderTypes.bright(mat);
+                immediate = true;
+            } else if (mat.contains("additive") || mat.contains("outline")) {
                 rt = RenderType.eyes(tex);
                 bright = true;
             } else if (mat.contains("emissive")) {
@@ -73,6 +78,8 @@ public final class BfnEntityRenderer extends EntityRenderer<BfnEntity> {
             BedrockModel.prepare(ps, e.getYRot());
             m.render(ps, buf.getBuffer(rt), bright ? LightTexture.FULL_BRIGHT : light, anim, t[0], 1.0F, 1.0F, 1.0F, 1.0F);
             ps.popPose();
+            // the stencil materials depend on the order they are drawn in
+            if (immediate && buf instanceof MultiBufferSource.BufferSource bs) bs.endBatch(rt);
         }
     }
 

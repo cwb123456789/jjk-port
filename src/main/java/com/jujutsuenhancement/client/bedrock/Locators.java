@@ -54,7 +54,9 @@ public final class Locators {
     public static double[] resolve(Entity e, String name) {
         if (name == null) return null;
         if (e instanceof com.jujutsuenhancement.bfn.BfnEntity b) {
-            double[] r = EntityDefs.locator(b.bid(), name);
+            float[] tm = new float[1];
+            com.jujutsuenhancement.client.anim.BedrockAnim an = com.jujutsuenhancement.client.anim.PlayerAnims.currentOf(e, 0.0F, tm);
+            double[] r = EntityDefs.locator(b.bid(), name, an, tm[0]);
             if (r != null) return r;
         }
         load();

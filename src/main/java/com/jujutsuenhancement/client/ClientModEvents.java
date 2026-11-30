@@ -68,6 +68,11 @@ public final class ClientModEvents {
     }
 
     @SubscribeEvent
+    public static void clientSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(com.jujutsuenhancement.client.render.BedrockRenderTypes::enableStencil);
+    }
+
+    @SubscribeEvent
     public static void registerOverlays(RegisterGuiOverlaysEvent event) {
         // The Bedrock domain's screen fades sit above everything, like the camera fades they replace.
         event.registerBelowAll("jje_bars", com.jujutsuenhancement.client.ui.HudOverlay.OVERLAY);
