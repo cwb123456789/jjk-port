@@ -53,6 +53,10 @@ public final class Locators {
     /** {left, up, forward} in blocks from the entity's feet, or null when the locator is unknown. */
     public static double[] resolve(Entity e, String name) {
         if (name == null) return null;
+        if (e instanceof com.jujutsuenhancement.bfn.BfnEntity b) {
+            double[] r = EntityDefs.locator(b.bid(), name);
+            if (r != null) return r;
+        }
         load();
         Def d = defs.get(name);
         if (d == null && ALIAS.containsKey(name)) d = defs.get(ALIAS.get(name));

@@ -181,6 +181,7 @@ public final class FxShow {
     public static void animSound(String sound, Entity e) {
         if (sound == null || sound.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
+        if (e instanceof com.jujutsuenhancement.bfn.BfnEntity b) sound = EntityDefs.sound(b.bid(), sound);
         sound(mc, new S(sound, 1.0F, 1.0F), e.getX(), e.getY(), e.getZ());
     }
 

@@ -404,6 +404,9 @@ public final class McHost implements Host {
                         if (e.handle() instanceof ServerPlayer sp) {
                             if (!EngineCg.onAnim(sp, anim)) ModNet.playAnim(sp, anim, 0);
                         }
+                        else if (e.handle() instanceof net.minecraft.world.entity.Entity ent && !(ent instanceof net.minecraft.world.entity.player.Player)) {
+                            sendNear(e.dim(), e.x(), e.y(), e.z(), 128.0, "E", new double[] {ent.getId(), 0}, anim);
+                        }
                         else unknown("playanimation on a non-player");
                     }
                 }

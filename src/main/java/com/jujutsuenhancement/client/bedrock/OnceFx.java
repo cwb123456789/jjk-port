@@ -36,6 +36,7 @@ public final class OnceFx {
                 if ((int) d[0] == 0) ImpactFrames.clear();
                 else ImpactFrames.show((int) d[0]);
             }
+            case "E" -> EntityAnimAuto.play((int) d[0], s, (int) d[1]);
             case "A" -> mc.gui.setOverlayMessage(text(s), false);
             case "M" -> mc.player.sendSystemMessage(text(s));
             default -> { }

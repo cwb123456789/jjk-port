@@ -71,7 +71,8 @@ public final class BedrockAnim {
 
     public BedrockAnim(String id, JsonObject json) {
         this.id = id;
-        this.length = json.has("animation_length") ? json.get("animation_length").getAsFloat() : 0.0F;
+        float declared = json.has("animation_length") && json.get("animation_length").isJsonPrimitive() && json.get("animation_length").getAsJsonPrimitive().isNumber()
+                ? json.get("animation_length").getAsFloat() : 0.0F;
         this.loop = json.has("loop") && json.get("loop").isJsonPrimitive() && json.get("loop").getAsJsonPrimitive().isBoolean()
                 && json.get("loop").getAsBoolean();
         if (json.has("bones")) {
@@ -87,6 +88,8 @@ public final class BedrockAnim {
         readEvents(json, "particle_effects", false);
         readEvents(json, "sound_effects", true);
         events.sort(Comparator.comparingDouble(Event::time));
+        // an animation without a length lasts until its last event
+        this.length = declared > 0 || events.isEmpty() ? declared : events.get(events.size() - 1).time() + 0.05F;
     }
 
     private void readEvents(JsonObject json, String key, boolean sound) {
