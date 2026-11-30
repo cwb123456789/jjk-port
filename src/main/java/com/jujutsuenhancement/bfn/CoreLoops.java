@@ -24,6 +24,8 @@ final class CoreLoops {
 
     private static int tick;
     private static int regenTick;
+    /** traits.js: the Energy of every player with the sixeyes tag at the previous tick */
+    private static final java.util.Map<String, Integer> SIX_EYES = new java.util.HashMap<>();
 
     private CoreLoops() {}
 
@@ -49,11 +51,31 @@ final class CoreLoops {
                 int oh = get(sc, "overheat", key);
                 if (oh >= 1 && oh <= 89) sc.add("overheat", key, -1);
             }
+            sixEyes(sc, key, tags);
             if (tick % 2 == 0) smoke(p, sc, key);
             if (regen) energy(sc, key, tags);
             if (!tags.contains("spectator")) stats(p, sc, key);
             if (tick % 20 == 0 && !tags.contains("spectator")) endurance(p, sc, key);
         }
+    }
+
+    /** traits.js: only 5% (truncated) of an Energy drop is really paid, the rest is given back */
+    private static void sixEyes(Scores sc, String key, Set<String> tags) {
+        if (!tags.contains("sixeyes")) {
+            SIX_EYES.remove(key);
+            return;
+        }
+        Integer cur = sc.get("Energy", key);
+        if (cur == null) return;
+        Integer prev = SIX_EYES.get(key);
+        if (prev == null || cur >= prev) {
+            SIX_EYES.put(key, cur);
+            return;
+        }
+        int cost = (int) ((prev - cur) * 0.05);
+        int now = prev - cost;
+        sc.set("Energy", key, now);
+        SIX_EYES.put(key, now);
     }
 
     private static int get(Scores sc, String obj, String key) {

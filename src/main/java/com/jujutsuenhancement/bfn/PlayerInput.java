@@ -25,6 +25,8 @@ public final class PlayerInput {
     static void forget(UUID id) {
         STATE.remove(id);
         JUMP.remove(id);
+        LAST_SNEAK.remove(id);
+        WAS_SNEAKING.remove(id);
     }
 
     static void tick(McHost host, Engine eng, MinecraftServer server) {
@@ -36,6 +38,7 @@ public final class PlayerInput {
             flag(sc, key, st, 1, "detect_right", false);
             flag(sc, key, st, 2, "detect_jump", JUMP.getOrDefault(p.getUUID(), false));
             boolean sneak = p.isShiftKeyDown();
+            doubleSneak(p, sneak);
             if (st[3] != (sneak ? 1 : 0)) {
                 st[3] = sneak ? 1 : 0;
                 sc.set("detect_sneak", key, st[3]);
@@ -52,6 +55,22 @@ public final class PlayerInput {
                 sc.set("detect_health", key, n);
             }
         }
+    }
+
+    private static final java.util.Map<UUID, Long> LAST_SNEAK = new java.util.HashMap<>();
+    private static final java.util.Map<UUID, Boolean> WAS_SNEAKING = new java.util.HashMap<>();
+
+    /** index.js: two sneak presses within 350 ms add the doublesneak tag, which is removed again on release */
+    private static void doubleSneak(ServerPlayer p, boolean sneak) {
+        boolean prev = WAS_SNEAKING.getOrDefault(p.getUUID(), false);
+        if (sneak && !prev) {
+            long now = System.currentTimeMillis();
+            long last = LAST_SNEAK.getOrDefault(p.getUUID(), 0L);
+            if (now - last <= 350) p.addTag("doublesneak");
+            LAST_SNEAK.put(p.getUUID(), now);
+        }
+        if (!sneak && prev) p.removeTag("doublesneak");
+        WAS_SNEAKING.put(p.getUUID(), sneak);
     }
 
     private static void flag(Scores sc, String key, int[] st, int i, String obj, boolean on) {
