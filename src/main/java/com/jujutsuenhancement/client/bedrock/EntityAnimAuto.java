@@ -63,7 +63,7 @@ public final class EntityAnimAuto {
             for (String s : d.animate()) {
                 String full = d.anims().getOrDefault(s, s);
                 BedrockAnim a = PlayerAnims.getFull(full.startsWith("animation.") ? full : "animation." + full);
-                if (a != null && !a.events.isEmpty()) PlayerAnims.start(e.getId(), full.startsWith("animation.") ? full.substring(10) : full, 1_000_000);
+                if (a != null && (!a.events.isEmpty() || a.length > 0)) PlayerAnims.start(e.getId(), full.startsWith("animation.") ? full.substring(10) : full, 1_000_000);
             }
         }
         SEEN.retainAll(now);

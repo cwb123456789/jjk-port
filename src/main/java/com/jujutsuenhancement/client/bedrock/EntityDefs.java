@@ -19,7 +19,8 @@ import net.minecraft.server.packs.resources.Resource;
  * locators of its geometries ({@code bedrock/client_entities.json}, {@code bedrock/rigs.json}).
  */
 public final class EntityDefs {
-    public record Def(List<String> geos, Map<String, String> sounds, List<String> animate, Map<String, String> anims) {}
+    public record Def(List<String> geos, Map<String, String> sounds, List<String> animate, Map<String, String> anims, Map<String, String> tex,
+            Map<String, String> mat, Map<String, String> geomap) {}
 
     private record Loc(String bone, float x, float y, float z) {}
 
@@ -59,7 +60,7 @@ public final class EntityDefs {
             defs = new HashMap<>();
             for (var en : read("bedrock/client_entities.json").entrySet()) {
                 JsonObject o = en.getValue().getAsJsonObject();
-                defs.put(en.getKey(), new Def(strings(o.get("geos")), map(o.get("sounds")), strings(o.get("animate")), map(o.get("anims"))));
+                defs.put(en.getKey(), new Def(strings(o.get("geos")), map(o.get("sounds")), strings(o.get("animate")), map(o.get("anims")), map(o.get("tex")), map(o.get("mat")), map(o.get("geomap"))));
             }
         }
         return defs.get(id);

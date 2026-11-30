@@ -137,6 +137,10 @@ def main():
             'sounds': e.get('sound_effects') or {},
             'animate': animate,
             'anims': {k: v for k, v in anims.items() if isinstance(v, str)},
+            'tex': {k: v for k, v in (e.get('textures') or {}).items() if isinstance(v, str)},
+            'mat': {k: v for k, v in (e.get('materials') or {}).items() if isinstance(v, str)},
+            'geomap': {k: v for k, v in (e.get('geometry') or {}).items() if isinstance(v, str)},
+            'rc': [r if isinstance(r, str) else list(r.keys())[0] for r in e.get('render_controllers', [])],
         }
     used = {g for c in cl.values() for g in c['geos']}
     for c in cl.values():

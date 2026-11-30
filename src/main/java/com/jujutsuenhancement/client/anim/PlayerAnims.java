@@ -123,6 +123,17 @@ public final class PlayerAnims {
         IDLE_AT.put(entityId, p.idleAt);
     }
 
+    /** The animation any entity (the engine's entities) plays now, with its time in seconds, or null. */
+    public static BedrockAnim currentOf(Entity e, float partialTick, float[] timeOut) {
+        Play p = PLAYING.get(e.getId());
+        if (p == null) return null;
+        float t = (e.tickCount + partialTick - p.start) / 20.0F;
+        if (p.anim.loop && p.anim.length > 0 && t > p.anim.length && e.tickCount < p.loopUntil) t = t % p.anim.length;
+        if (t > p.anim.length) return null;
+        timeOut[0] = Math.max(t, 0);
+        return p.anim;
+    }
+
     /** The animation the player plays now, with its time in seconds, or null. */
     public static BedrockAnim current(Player player, float ageInTicks, float[] timeOut) {
         Play p = PLAYING.get(player.getId());
