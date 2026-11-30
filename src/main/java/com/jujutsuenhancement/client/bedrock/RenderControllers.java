@@ -50,6 +50,8 @@ public final class RenderControllers {
         List<Layer> out = new ArrayList<>();
         if (controllers.isEmpty()) controllers = List.of("controller.render.default");
         for (String name : controllers) {
+            // the Sukuna markings layers are left out on purpose (the user does not want them)
+            if (name.equals("controller.render.sukuna_markings") || name.equals("controller.render.sukuna_markings2")) continue;
             JsonObject rc = all().has(name) ? all().getAsJsonObject(name) : null;
             if (rc == null) {
                 String geo = d.geomap().getOrDefault("default", d.geos().isEmpty() ? null : d.geos().get(0));
