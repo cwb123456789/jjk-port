@@ -93,6 +93,7 @@ public final class BedrockEntities {
     public static void setProperty(Entity e, String name, double v) {
         String n = name.contains(":") ? name.substring(name.indexOf(':') + 1) : name;
         e.getPersistentData().putDouble("bfn_" + n, v);
+        if (e instanceof BfnEntity b) b.syncProps();
     }
 
     /** the default of a property of the entity type, or {@code NaN} when the type has no such property */

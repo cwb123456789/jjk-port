@@ -142,6 +142,19 @@ def main():
             'geomap': {k: v for k, v in (e.get('geometry') or {}).items() if isinstance(v, str)},
             'rc': [r if isinstance(r, str) else list(r.keys())[0] for r in e.get('render_controllers', [])],
         }
+    rcs = {}
+    wanted = {r for c in cl.values() for r in c['rc']}
+    for f in glob.glob(os.path.join(rp, '**', '*.json'), recursive=True):
+        if os.sep + 'render_controllers' + os.sep not in f:
+            continue
+        try:
+            d = load(f)
+        except Exception:
+            continue
+        for k, v in (d.get('render_controllers') or {}).items():
+            if k in wanted and isinstance(v, dict):
+                rcs[k] = {x: v[x] for x in ('geometry', 'materials', 'textures', 'arrays', 'ignore_lighting', 'part_visibility') if x in v}
+    json.dump(rcs, open(os.path.join(out, 'render_controllers.json'), 'w'), separators=(',', ':'))
     used = {g for c in cl.values() for g in c['geos']}
     for c in cl.values():
         pass

@@ -6,6 +6,7 @@ import com.jujutsuenhancement.client.anim.BedrockAnim;
 import com.jujutsuenhancement.client.anim.PlayerAnims;
 import com.jujutsuenhancement.client.bedrock.BedrockModel;
 import com.jujutsuenhancement.client.bedrock.EntityDefs;
+import com.jujutsuenhancement.client.bedrock.RenderControllers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -47,30 +48,36 @@ public final class BfnEntityRenderer extends EntityRenderer<BfnEntity> {
     public void render(BfnEntity e, float yaw, float partialTick, PoseStack ps, MultiBufferSource buf, int light) {
         EntityDefs.Def d = EntityDefs.get(e.bid());
         if (d == null) return;
-        String geo = d.geomap().getOrDefault("default", d.geos().isEmpty() ? null : d.geos().get(0));
-        if (geo == null) return;
-        BedrockModel m = BedrockModel.get(geo);
-        if (m == null) return;
-        String mat = d.mat().getOrDefault("default", "entity");
-        ResourceLocation tex = texture(d);
-        RenderType rt;
-        boolean bright = false;
-        if (mat.contains("additive")) {
-            rt = RenderType.eyes(tex);
-            bright = true;
-        } else if (mat.contains("emissive")) {
-            rt = RenderType.entityTranslucentEmissive(tex);
-            bright = true;
-        } else if (mat.contains("alphatest") || mat.contains("opaque") || mat.equals("entity") || mat.equals("blackout_box")) {
-            rt = RenderType.entityCutoutNoCull(tex);
-        } else {
-            rt = RenderType.entityTranslucent(tex);
-        }
         float[] t = new float[1];
         BedrockAnim anim = PlayerAnims.currentOf(e, partialTick, t);
-        ps.pushPose();
-        BedrockModel.prepare(ps, e.getYRot());
-        m.render(ps, buf.getBuffer(rt), bright ? LightTexture.FULL_BRIGHT : light, anim, t[0], 1.0F, 1.0F, 1.0F, 1.0F);
-        ps.popPose();
+        for (RenderControllers.Layer layer : RenderControllers.layers(e, d, d.rc())) {
+            if (layer.geometry() == null) continue;
+            BedrockModel m = BedrockModel.get(layer.geometry());
+            if (m == null) continue;
+            String mat = layer.material();
+            ResourceLocation tex = texturePath(layer.texture());
+            RenderType rt;
+            boolean bright = layer.fullBright();
+            if (mat.contains("additive") || mat.contains("outline")) {
+                rt = RenderType.eyes(tex);
+                bright = true;
+            } else if (mat.contains("emissive")) {
+                rt = RenderType.entityTranslucentEmissive(tex);
+                bright = true;
+            } else if (mat.contains("alphatest") || mat.contains("opaque") || mat.equals("entity") || mat.equals("default") || mat.equals("blackout_box")) {
+                rt = RenderType.entityCutoutNoCull(tex);
+            } else {
+                rt = RenderType.entityTranslucent(tex);
+            }
+            ps.pushPose();
+            BedrockModel.prepare(ps, e.getYRot());
+            m.render(ps, buf.getBuffer(rt), bright ? LightTexture.FULL_BRIGHT : light, anim, t[0], 1.0F, 1.0F, 1.0F, 1.0F);
+            ps.popPose();
+        }
+    }
+
+    private static ResourceLocation texturePath(String t) {
+        if (t == null || !t.startsWith("textures/")) return new ResourceLocation("minecraft", "textures/misc/white.png");
+        return new ResourceLocation(JujutsuEnhancement.MODID, "textures/bedrock/" + t.substring("textures/".length()) + ".png");
     }
 }

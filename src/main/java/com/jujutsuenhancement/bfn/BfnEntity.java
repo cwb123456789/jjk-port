@@ -37,6 +37,10 @@ import net.minecraftforge.network.NetworkHooks;
  */
 public final class BfnEntity extends Entity {
     private static final EntityDataAccessor<String> BID = SynchedEntityData.defineId(BfnEntity.class, EntityDataSerializers.STRING);
+    /** the entity's properties as {@code name=value;...} for the client (its render controller reads them) */
+    private static final EntityDataAccessor<String> PROPS = SynchedEntityData.defineId(BfnEntity.class, EntityDataSerializers.STRING);
+    private String propsText = null;
+    private final Map<String, Double> propsMap = new HashMap<>();
 
     private JsonObject def;
     private String loadedFor = "";
@@ -87,6 +91,7 @@ public final class BfnEntity extends Entity {
         JsonElement ph = BedrockEntities.component(this, def, "minecraft:physics");
         boolean gravity = !(ph != null && ph.isJsonObject() && ph.getAsJsonObject().has("has_gravity") && !ph.getAsJsonObject().get("has_gravity").getAsBoolean());
         setNoGravity(!gravity);
+            syncProps();
     }
 
     void queue(String cmd) {
@@ -101,6 +106,44 @@ public final class BfnEntity extends Entity {
     @Override
     protected void defineSynchedData() {
         entityData.define(BID, "");
+        entityData.define(PROPS, "");
+    }
+
+    /** server: publishes the properties to the clients */
+    public void syncProps() {
+        if (level().isClientSide) return;
+        JsonObject d = def();
+        if (d == null || !d.has("p")) return;
+        StringBuilder sb = new StringBuilder();
+        for (String k : d.getAsJsonObject("p").keySet()) {
+            String n = k.substring(k.indexOf(':') + 1);
+            double v = getPersistentData().contains("bfn_" + n) ? getPersistentData().getDouble("bfn_" + n) : BedrockEntities.propDefault(bid(), k);
+            if (Double.isNaN(v)) continue;
+            sb.append(n).append('=').append(v).append(';');
+        }
+        String s = sb.toString();
+        if (!s.equals(entityData.get(PROPS))) entityData.set(PROPS, s);
+    }
+
+    /** client: a property of the entity (0 when unknown) */
+    public double prop(String name) {
+        String n = name.contains(":") ? name.substring(name.indexOf(':') + 1) : name;
+        String t = entityData.get(PROPS);
+        if (!t.equals(propsText)) {
+            propsText = t;
+            propsMap.clear();
+            for (String kv : t.split(";")) {
+                int i = kv.indexOf('=');
+                if (i > 0) {
+                    try {
+                        propsMap.put(kv.substring(0, i), Double.parseDouble(kv.substring(i + 1)));
+                    } catch (NumberFormatException ignored) {
+                        // not a number
+                    }
+                }
+            }
+        }
+        return propsMap.getOrDefault(n, 0.0);
     }
 
     @Override
