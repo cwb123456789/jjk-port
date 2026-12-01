@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """bedrock/entity_rt.json: per behaviour-pack entity what the Bedrock entity runtime interprets: component groups, components, events, properties.
-Creature AI (behavior.*, navigation, jumps ...) is left out; knockback_roar is kept.   usage: build_entity_rt.py <BP dir>"""
+The creature behaviours the Java runtime (MobAi) interprets are kept; the rest of the AI (navigation details, jumps ...) is left out.   usage: build_entity_rt.py <BP dir>"""
 import glob, json, os, re, sys
 bp = sys.argv[1]
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src/main/resources/assets/jujutsuenhancement/bedrock/entity_rt.json')
@@ -11,7 +11,12 @@ DROP = ('minecraft:behavior.', 'minecraft:navigation', 'minecraft:movement.', 'm
         'minecraft:input_ground', 'minecraft:flying_speed', 'minecraft:underwater_movement', 'minecraft:mob_effect', 'minecraft:collision_box_ignore',
         'minecraft:interact', 'minecraft:addrider', 'minecraft:behavior', 'minecraft:ageable', 'minecraft:healable', 'minecraft:tameable', 'minecraft:trade',
         'minecraft:experience_reward', 'minecraft:shooter', 'minecraft:target_nearby', 'minecraft:home', 'minecraft:preferred_path', 'minecraft:dimension_bound')
-KEEP = ('minecraft:behavior.knockback_roar',)
+KEEP = ('minecraft:behavior.knockback_roar', 'minecraft:behavior.melee_attack', 'minecraft:behavior.nearest_attackable_target',
+        'minecraft:behavior.hurt_by_target', 'minecraft:behavior.random_stroll', 'minecraft:behavior.look_at_player',
+        'minecraft:behavior.random_look_around', 'minecraft:behavior.float', 'minecraft:behavior.leap_at_target',
+        'minecraft:behavior.ranged_attack', 'minecraft:behavior.charge_attack', 'minecraft:behavior.follow_owner',
+        'minecraft:behavior.teleport_to_owner', 'minecraft:behavior.owner_hurt_by_target', 'minecraft:behavior.owner_hurt_target',
+        'minecraft:attack', 'minecraft:knockback_resistance', 'minecraft:follow_range', 'minecraft:navigation.walk')
 
 
 def slim(comps):

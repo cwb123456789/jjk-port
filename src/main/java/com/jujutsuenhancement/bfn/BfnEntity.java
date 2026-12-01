@@ -38,6 +38,7 @@ import net.minecraftforge.network.NetworkHooks;
 public final class BfnEntity extends Entity {
     private static final EntityDataAccessor<String> BID = SynchedEntityData.defineId(BfnEntity.class, EntityDataSerializers.STRING);
     /** the entity's properties as {@code name=value;...} for the client (its render controller reads them) */
+    private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(BfnEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> BLIND2 = SynchedEntityData.defineId(BfnEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> PROPS = SynchedEntityData.defineId(BfnEntity.class, EntityDataSerializers.STRING);
     private String propsText = null;
@@ -53,6 +54,12 @@ public final class BfnEntity extends Entity {
     /** per active component: the countdown etc. */
     private final Map<String, double[]> states = new HashMap<>();
     private int age;
+    private MobAi ai;
+    /** active potion effects by Bedrock name: {ticks left (-1 = endless), amplifier} */
+    private final Map<String, int[]> effects = new HashMap<>();
+    private Vec3 lastWant = Vec3.ZERO;
+    /** set while the damage command hurts entities: no melee knockback then */
+    static boolean commandDamage;
 
     public BfnEntity(EntityType<? extends BfnEntity> type, Level level) {
         super(type, level);
@@ -103,7 +110,8 @@ public final class BfnEntity extends Entity {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        return EntityDimensions.scalable(boxW, boxH);
+        float sc = entityData.get(SCALE);
+        return EntityDimensions.scalable(boxW * sc, boxH * sc);
     }
 
     @Override
@@ -111,6 +119,7 @@ public final class BfnEntity extends Entity {
         entityData.define(BID, "");
         entityData.define(PROPS, "");
         entityData.define(BLIND2, false);
+        entityData.define(SCALE, 1.0F);
     }
 
     /** server: publishes the properties to the clients */
@@ -197,7 +206,9 @@ public final class BfnEntity extends Entity {
         }
         components(d);
         if (isRemoved()) return;
+        if (age % 10 == 1) syncScale(d);
         if (shot != null) projectileStep(d);
+        else if (hasHealth && (effectsActive() || mobActive(d))) mobPhysics(d);
         else physics();
     }
 
@@ -298,6 +309,148 @@ public final class BfnEntity extends Entity {
             return !(fam.contains("projectile") || fam.contains("despawncito") || fam.contains("damage") || fam.contains("disappear"));
         }
         return true;
+    }
+
+    private void syncScale(JsonObject d) {
+        JsonElement sc = BedrockEntities.component(this, d, "minecraft:scale");
+        float v = 1;
+        if (sc != null && sc.isJsonObject() && sc.getAsJsonObject().has("value")) v = sc.getAsJsonObject().get("value").getAsFloat();
+        else if (sc != null && sc.isJsonPrimitive()) v = sc.getAsFloat();
+        if (Math.abs(v - entityData.get(SCALE)) > 1.0E-4) {
+            entityData.set(SCALE, v);
+            refreshDimensions();
+        }
+    }
+
+    /** client: the entity's size factor (minecraft:scale) */
+    public float scale() {
+        return entityData.get(SCALE);
+    }
+
+    boolean hasHp() {
+        return hasHealth;
+    }
+
+    private boolean mobActive(JsonObject d) {
+        if (ai == null) {
+            if (!MobAi.has(this, d)) return false;
+            ai = new MobAi(this);
+        }
+        return MobAi.has(this, d);
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------- potion effects
+
+    private boolean effectsActive() {
+        return !effects.isEmpty();
+    }
+
+    /** the effect command on a Bedrock entity: ticks -1 = endless */
+    public void addEffect(String name, int ticks, int amp) {
+        if (name.equals("instant_damage")) {
+            hurt(damageSources().magic(), 6.0F * (1 << Math.min(amp, 8)));
+            return;
+        }
+        if (name.equals("instant_health")) {
+            setHp(hp + 4.0F * (1 << Math.min(amp, 8)));
+            return;
+        }
+        effects.put(name, new int[] {ticks, amp});
+    }
+
+    public void clearEffect(String name) {
+        if (name == null) effects.clear();
+        else effects.remove(name);
+    }
+
+    private int amp(String n) {
+        int[] v = effects.get(n);
+        return v == null ? -1 : v[1];
+    }
+
+    /** strength / weakness */
+    double attackFactor() {
+        double f = 1;
+        if (amp("strength") >= 0) f += 1.3 * (amp("strength") + 1);
+        if (amp("weakness") >= 0) f = Math.max(0, f - 0.4 * (amp("weakness") + 1));
+        return f;
+    }
+
+    private void effectTick() {
+        for (var it = effects.entrySet().iterator(); it.hasNext();) {
+            var en = it.next();
+            int[] v = en.getValue();
+            String n = en.getKey();
+            int a = v[1];
+            if (v[0] > 0 && --v[0] == 0) {
+                it.remove();
+                continue;
+            }
+            switch (n) {
+                case "regeneration" -> {
+                    if (age % Math.max(1, 50 >> Math.min(a, 5)) == 0) setHp(hp + 1);
+                }
+                case "poison", "fatal_poison" -> {
+                    if (age % Math.max(1, 25 >> Math.min(a, 5)) == 0 && hp > 1) hp -= 1;
+                }
+                case "wither" -> {
+                    if (age % Math.max(1, 40 >> Math.min(a, 5)) == 0) hurt(damageSources().wither(), 1);
+                }
+                default -> {}
+            }
+        }
+    }
+
+    /** a creature step: AI wish + external pushes (knockback, impulses from commands) + gravity, with the potion effects */
+    private void mobPhysics(JsonObject d) {
+        effectTick();
+        if (isRemoved()) return;
+        double speedMod = 1;
+        if (amp("slowness") >= 0) speedMod *= Math.max(0, 1 - 0.15 * (amp("slowness") + 1));
+        if (amp("speed") >= 0) speedMod *= 1 + 0.2 * (amp("speed") + 1);
+        boolean ai0 = ai != null && mobActive(d);
+        boolean stunned = amp("slowness") >= 6;
+        Vec3 want = ai0 && !stunned ? ai.step(d, speedMod) : Vec3.ZERO;
+        Vec3 m = getDeltaMovement();
+        // what was pushed on top of the last wish keeps flying and fades
+        double ex = (m.x - lastWant.x), ez = (m.z - lastWant.z);
+        double fr = onGround() ? 0.6 : 0.91;
+        ex *= fr;
+        ez *= fr;
+        double vy = m.y;
+        boolean noGrav = isNoGravity();
+        if (amp("levitation") >= 0) {
+            vy += (0.05 * (amp("levitation") + 1) - vy) * 0.2;
+        } else if (!noGrav) {
+            double g = amp("slow_falling") >= 0 ? 0.01 : 0.08;
+            vy = (vy - g) * 0.98;
+            if (amp("slow_falling") >= 0 && vy < -0.01) vy = -0.01;
+            if (isInWater()) vy = Math.min(vy + 0.06, 0.1);
+        }
+        if (onGround() && vy < 0) vy = 0;
+        if (ai0 && onGround() && horizontalCollision && want.lengthSqr() > 1.0E-6 && amp("levitation") < 0) vy = 0.42;
+        setDeltaMovement(want.x + ex, vy, want.z + ez);
+        move(MoverType.SELF, getDeltaMovement());
+        lastWant = want;
+        // a wall stops the push as well
+        Vec3 n = getDeltaMovement();
+        setDeltaMovement(horizontalCollision ? 0 : n.x, n.y, horizontalCollision ? 0 : n.z);
+        if (horizontalCollision) lastWant = Vec3.ZERO;
+    }
+
+    /** melee knockback away from a point */
+    void knockFrom(Vec3 from, double strength) {
+        JsonObject d = def();
+        JsonElement kr = d == null ? null : BedrockEntities.component(this, d, "minecraft:knockback_resistance");
+        double res = kr != null && kr.isJsonObject() && kr.getAsJsonObject().has("value") ? kr.getAsJsonObject().get("value").getAsDouble() : 0;
+        strength *= Math.max(0, 1 - res);
+        if (strength <= 0) return;
+        Vec3 dir = new Vec3(getX() - from.x, 0, getZ() - from.z);
+        if (dir.lengthSqr() < 1.0E-6) dir = new Vec3(Math.random() - 0.5, 0, Math.random() - 0.5);
+        dir = dir.normalize();
+        Vec3 m = getDeltaMovement();
+        setDeltaMovement(m.x / 2 + dir.x * strength, onGround() ? Math.min(0.4, m.y / 2 + strength) : m.y, m.z / 2 + dir.z * strength);
+        hasImpulse = true;
     }
 
     private void physics() {
@@ -555,7 +708,11 @@ public final class BfnEntity extends Entity {
             }
         }
         if (!hasHealth) return false;
+        if (amp("resistance") >= 0) amount *= (float) Math.max(0, 1 - 0.2 * (amp("resistance") + 1));
+        if (amount <= 0) return false;
         hp -= amount;
+        if (!commandDamage && src.getDirectEntity() instanceof LivingEntity) knockFrom(src.getDirectEntity().position(), 0.4);
+        if (ai != null && src.getEntity() != null) ai.onHurt(d, src.getEntity());
         UiDodge.afterHurt(this, amount);
         if (hp <= 0) die();
         return true;

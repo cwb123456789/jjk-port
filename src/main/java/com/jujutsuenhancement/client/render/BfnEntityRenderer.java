@@ -79,6 +79,8 @@ public final class BfnEntityRenderer extends EntityRenderer<BfnEntity> {
                 rt = RenderType.entityTranslucent(tex);
             }
             ps.pushPose();
+            float sc = e.scale();
+            if (sc != 1.0F) ps.scale(sc, sc, sc);
             BedrockModel.prepare(ps, e.getYRot());
             m.render(ps, buf.getBuffer(rt), bright ? LightTexture.FULL_BRIGHT : light, anim, t[0], 1.0F, 1.0F, 1.0F, 1.0F);
             ps.popPose();

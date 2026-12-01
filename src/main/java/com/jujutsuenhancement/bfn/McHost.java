@@ -609,6 +609,19 @@ public final class McHost implements Host {
             if (!es.isEmpty()) attacker = (Entity) es.get(0).handle();
         }
         for (Ent t : eng.select(a.get(0), c)) {
+            if (t.handle() instanceof BfnEntity be && amount > 0) {
+                // Bedrock creatures are not living entities here: the damage goes to their own health
+                var bs = be.level().damageSources();
+                DamageSource bds = attacker instanceof Player bp ? bs.playerAttack(bp)
+                        : attacker instanceof LivingEntity bl ? bs.mobAttack(bl) : bs.generic();
+                BfnEntity.commandDamage = true;
+                try {
+                    be.hurt(bds, amount);
+                } finally {
+                    BfnEntity.commandDamage = false;
+                }
+                continue;
+            }
             if (!(t.handle() instanceof LivingEntity le) || amount <= 0) continue;
             if (le instanceof ServerPlayer sp && (sp.isCreative() || sp.isSpectator())) continue;
             var src = le.level().damageSources();
@@ -638,6 +651,7 @@ public final class McHost implements Host {
         List<Ent> ts = eng.select(a.get(0), c);
         if (a.get(1).equals("clear")) {
             for (Ent t : ts) {
+                if (t.handle() instanceof BfnEntity be) be.clearEffect(a.size() > 2 ? effectName(a.get(2)) : null);
                 if (!(t.handle() instanceof LivingEntity le)) continue;
                 if (a.size() > 2) {
                     MobEffect me = ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation("minecraft", effectName(a.get(2))));
@@ -656,6 +670,7 @@ public final class McHost implements Host {
         boolean hide = a.size() > 4 && a.get(4).equals("true");
         int ticks = sec >= 1_000_000 ? -1 : (int) Math.min(Integer.MAX_VALUE / 2.0, Math.max(1, Math.round(sec * 20)));
         for (Ent t : ts) {
+            if (t.handle() instanceof BfnEntity be) be.addEffect(effectName(a.get(1)), ticks, Math.max(0, Math.min(255, amp)));
             if (t.handle() instanceof LivingEntity le) le.addEffect(new MobEffectInstance(me, ticks, Math.max(0, Math.min(255, amp)), false, !hide));
         }
     }
