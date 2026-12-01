@@ -57,6 +57,15 @@ final class ScriptEvents {
             case "ds:backward2", "ds:backward5", "ds:leapbackwards", "ds:leapforwardss", "ds:dismantle_small", "sl:knockback", "ds:D1", "ds:D2", "ds:D3", "ds:D4", "ds:D5", "ds:D6", "ds:D7", "ds:D8", "ds:D9", "ds:D10", "ds:dismantle", "ds:dismantle_quick", "ds:dismantle_quick2", "ds:wcs", "ds:wcs2",
                  "ds:granite_beam_green", "ds:granite_beam_purple", "ds:granite_beam_red", "ds:granite_beam_blue", "ds:granite_beam_blue_spread",
                  "ds:granite_beam_red_spread", "ds:granite_beam_green_spread", "ds:granite_beam_purple_spread" -> { }   // the Bedrock scripts have no handler: nothing happens there either
+            case "ds:what_is_your_type" -> {
+                if (e instanceof net.minecraft.server.level.ServerPlayer sp) com.jujutsuenhancement.ui.Forms.openTypeQuestion(sp);
+            }
+            case "ds:pebble" -> Shots.front(host, e, "ds:pebble", 2.5);
+            case "ds:transfigured_bullet" -> Shots.front(host, e, "ds:transfigured_human_bullet", 3);
+            case "ds:transfigured_worm1" -> Shots.front(host, e, "ds:transfigured_human_worm", 2);
+            case "ds:transfigured_worm2" -> Shots.worm2(host, e);
+            case "ds:body_repel_max" -> Shots.bodyRepelMax(host, e);
+            case "ds:body_repel_fountain" -> Shots.bodyRepelFountain(host, e);
             case "ds:brain_fry" -> BrainFry.apply(host, eng, c, args);
             case "ds:remove_brain_fry" -> BrainFry.remove(host, eng, c, args);
             case "ds:piercing_blood" -> PiercingBlood.start(host, eng, c, e, args);
@@ -81,7 +90,12 @@ final class ScriptEvents {
             case "ds:shootprojectile" -> Projectiles.shoot(host, eng, c, e, args);
             default -> {
                 if (DELUSIONAL.containsKey(id)) {
-                    delusional(host, c, id, args);
+                    delusional(host, c, id, "delusional", DELUSIONAL.get(id), args);
+                    return true;
+                }
+                if (TAGGED.containsKey(id)) {
+                    String[] t = TAGGED.get(id);
+                    delusional(host, c, id, t[0], new String[] {t[1]}, args);
                     return true;
                 }
                 return false;
@@ -100,6 +114,12 @@ final class ScriptEvents {
             "ds:delusional_hearts2", new String[] {"delusional_hearts2"},
             "ds:delusional_glitter", new String[] {"delusional_glitter"},
             "ds:delusional_end", new String[] {"delusional_end1"});
+
+    /** the same for other tags: id -> {tag, particle} */
+    private static final java.util.Map<String, String[]> TAGGED = java.util.Map.of(
+            "ds:styleswap", new String[] {"styleswap_tag", "styleswap"},
+            "ds:plusultra_brother_background1", new String[] {"cutscene_vision", "plusultra_brother_background1"},
+            "ds:mahito_blackflash_background1", new String[] {"cutscene_vision", "mahito_blackflash_background1"});
 
     /** calcVectorOffset: right / up / forward offsets of an entity's view */
     static double[] offset(Entity p, double xf, double yf, double zf) {
@@ -121,15 +141,15 @@ final class ScriptEvents {
         return new double[] {s * x / l, s * y / l, s * z / l};
     }
 
-    private static void delusional(McHost host, Ctx c, String id, List<String> args) {
+    private static void delusional(McHost host, Ctx c, String id, String tag, String[] particles, List<String> args) {
         String[] o = String.join(" ", args).split(",");
         if (o.length < 3) return;
         double a = Double.parseDouble(o[0].trim()), b = Double.parseDouble(o[1].trim()), d = Double.parseDouble(o[2].trim());
         for (int dim = 0; dim < 3; dim++) {
             for (Ent pl : host.players(dim)) {
-                if (!pl.tags().contains("delusional") || !(pl.handle() instanceof net.minecraft.server.level.ServerPlayer sp)) continue;
+                if (!pl.tags().contains(tag) || !(pl.handle() instanceof net.minecraft.server.level.ServerPlayer sp)) continue;
                 double[] p = offset(sp, a, b, d);
-                for (String name : DELUSIONAL.get(id)) McHost.send(sp, "P", new double[] {p[0], p[1], p[2], sp.getYRot()}, name);
+                for (String name : particles) McHost.send(sp, "P", new double[] {p[0], p[1], p[2], sp.getYRot()}, name);
             }
         }
     }

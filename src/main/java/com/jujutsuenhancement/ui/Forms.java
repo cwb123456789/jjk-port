@@ -121,7 +121,16 @@ public final class Forms {
                     BfnRuntime.setScore(p, "cescroll", 0);
                 });
             }
+            case 3 -> {
+                // "ds:what_is_your_type": the chosen answer runs boogie_woogie/women_type<N>
+                if (a >= 0 && a < 8) BfnRuntime.runCommandAs(p, "function boogie_woogie/women_type" + (a + 1));
+            }
             default -> { }
         }
+    }
+
+    /** index.js "ds:what_is_your_type": the question of Todo's technique */
+    public static void openTypeQuestion(ServerPlayer p) {
+        send(p, 3, new int[] {0});
     }
 }

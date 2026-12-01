@@ -184,7 +184,103 @@ public final class BfnEntity extends Entity {
             }
         }
         components(d);
-        if (!isRemoved()) physics();
+        if (isRemoved()) return;
+        if (shot != null) projectileStep(d);
+        else physics();
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------- minecraft:projectile
+
+    /** velocity in blocks per tick while the entity flies as a shot projectile (null: not shot) */
+    private Vec3 shot;
+    private java.util.UUID shotOwner;
+    private int flown;
+
+    /** projectileComponent.shoot(velocity) with the owner set: the entity flies by its minecraft:projectile component (gravity, inertia, hits) */
+    public void shoot(Vec3 velocity, Entity owner) {
+        shot = velocity;
+        shotOwner = owner == null ? null : owner.getUUID();
+        flown = 0;
+        setNoGravity(true);
+        double len = velocity.length();
+        if (len > 1e-6) {
+            setYRot((float) Math.toDegrees(Math.atan2(-velocity.x, velocity.z)));
+            setXRot((float) Math.toDegrees(Math.asin(-velocity.y / len)));
+        }
+    }
+
+    public Entity shotOwner() {
+        return shotOwner != null && level() instanceof ServerLevel lv ? lv.getEntity(shotOwner) : null;
+    }
+
+    private void projectileStep(JsonObject d) {
+        JsonElement pe = BedrockEntities.component(this, d, "minecraft:projectile");
+        JsonObject pr = pe != null && pe.isJsonObject() ? pe.getAsJsonObject() : new JsonObject();
+        double gravity = num(pr, "gravity", 0.05);
+        double inertia = num(pr, "inertia", 0.99);
+        JsonObject hit = pr.has("on_hit") && pr.get("on_hit").isJsonObject() ? pr.getAsJsonObject("on_hit") : new JsonObject();
+        Vec3 from = position();
+        Vec3 to = from.add(shot);
+        Entity owner = shotOwner();
+        net.minecraft.world.phys.HitResult blockHit = level().clip(new net.minecraft.world.level.ClipContext(from, to,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, this));
+        Vec3 end = blockHit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? to : blockHit.getLocation();
+        net.minecraft.world.phys.EntityHitResult eh = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(level(), this, from, end,
+                getBoundingBox().expandTowards(shot).inflate(1.0), t -> canHit(t, owner), 0.0F);
+        flown++;
+        if (eh != null) {
+            Entity target = eh.getEntity();
+            setPos(eh.getLocation());
+            JsonObject imp = hit.has("impact_damage") && hit.get("impact_damage").isJsonObject() ? hit.getAsJsonObject("impact_damage") : null;
+            double dmg = imp == null ? 0 : num(imp, "damage", 0);
+            if (dmg > 0 && target instanceof LivingEntity le) {
+                le.hurt(owner instanceof LivingEntity lo ? damageSources().mobAttack(lo) : damageSources().generic(), (float) dmg);
+            }
+            fireHitEvent(hit, target);
+            boolean destroy = imp == null || !imp.has("destroy_on_hit") || imp.get("destroy_on_hit").getAsBoolean();
+            if (destroy && !isRemoved()) {
+                discard();
+                return;
+            }
+        } else if (blockHit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+            setPos(end);
+            shot = null;
+            setDeltaMovement(Vec3.ZERO);
+            fireHitEvent(hit, null);
+            return;
+        } else {
+            setPos(to);
+        }
+        if (isRemoved() || shot == null) return;
+        double len = shot.length();
+        if (len > 1e-6) {
+            setYRot((float) Math.toDegrees(Math.atan2(-shot.x, shot.z)));
+            setXRot((float) Math.toDegrees(Math.asin(-shot.y / len)));
+        }
+        shot = new Vec3(shot.x * inertia, shot.y * inertia - gravity, shot.z * inertia);
+        setDeltaMovement(Vec3.ZERO);
+        if (flown > 600) discard();
+    }
+
+    private void fireHitEvent(JsonObject hit, Entity target) {
+        if (!hit.has("definition_event") || !hit.get("definition_event").isJsonObject()) return;
+        JsonObject de = hit.getAsJsonObject("definition_event");
+        if (!de.has("eventTrigger") || !de.get("eventTrigger").isJsonObject()) return;
+        JsonObject tr = de.getAsJsonObject("eventTrigger");
+        if (tr.has("event")) BedrockEntities.fire(this, tr.get("event").getAsString(), target);
+    }
+
+    /** the entities a projectile can hit: not its owner, not other projectiles / helper entities, no items or orbs */
+    private boolean canHit(Entity t, Entity owner) {
+        if (t == this || t == owner || !t.isAlive() || t.isSpectator() || !t.isPickable() && !(t instanceof LivingEntity)) return false;
+        if (t instanceof net.minecraft.world.entity.item.ItemEntity || t instanceof net.minecraft.world.entity.ExperienceOrb) return false;
+        if (t instanceof BfnEntity b) {
+            JsonObject bd = b.def();
+            if (bd == null) return false;
+            List<String> fam = BedrockEntities.families(b, bd);
+            return !(fam.contains("projectile") || fam.contains("despawncito") || fam.contains("damage") || fam.contains("disappear"));
+        }
+        return true;
     }
 
     private void physics() {
