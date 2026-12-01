@@ -747,14 +747,29 @@ public final class BfnEntity extends Entity {
         super.kill();
     }
 
+    /** a creature: has health and is no projectile / helper entity (decided by the base type_family, the same on both sides) */
+    public boolean isCreature() {
+        JsonObject d = def();
+        if (d == null || !hasHealth) return false;
+        JsonElement tf = d.has("c") && d.getAsJsonObject("c").has("minecraft:type_family") ? d.getAsJsonObject("c").get("minecraft:type_family") : null;
+        if (tf != null && tf.isJsonObject() && tf.getAsJsonObject().has("family")) {
+            for (JsonElement f : tf.getAsJsonObject().getAsJsonArray("family")) {
+                String n = f.getAsString();
+                if (n.equals("projectile") || n.equals("despawncito") || n.equals("damage") || n.equals("disappear") || n.equals("motionless")
+                        || n.equals("inanimate")) return false;
+            }
+        }
+        return true;
+    }
+
     @Override
     public boolean isPickable() {
-        return false;
+        return isCreature() && isAlive();
     }
 
     @Override
     public boolean isPushable() {
-        return false;
+        return isCreature();
     }
 
     /** the type registered for this entity */
