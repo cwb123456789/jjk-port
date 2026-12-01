@@ -60,6 +60,11 @@ final class ScriptEvents {
             case "ds:what_is_your_type" -> {
                 if (e instanceof net.minecraft.server.level.ServerPlayer sp) com.jujutsuenhancement.ui.Forms.openTypeQuestion(sp);
             }
+            case "ds:dark_zone_start_entity" -> DarkZone.start(host, e, args, true);
+            case "ds:dark_zone_start_point" -> DarkZone.start(host, e, args, false);
+            case "ds:dark_zone_end" -> DarkZone.stop();
+            case "ds:light_pole_gates" -> Poles.gates(host, e);
+            case "ds:light_pole_inward" -> Poles.inward(host, e);
             case "ds:pebble" -> Shots.front(host, e, "ds:pebble", 2.5);
             case "ds:transfigured_bullet" -> Shots.front(host, e, "ds:transfigured_human_bullet", 3);
             case "ds:transfigured_worm1" -> Shots.front(host, e, "ds:transfigured_human_worm", 2);

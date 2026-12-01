@@ -209,6 +209,11 @@ public final class BfnEntity extends Entity {
         }
     }
 
+    /** true while a shot projectile is still flying */
+    public boolean flying() {
+        return shot != null;
+    }
+
     public Entity shotOwner() {
         return shotOwner != null && level() instanceof ServerLevel lv ? lv.getEntity(shotOwner) : null;
     }

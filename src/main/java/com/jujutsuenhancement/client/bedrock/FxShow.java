@@ -171,10 +171,18 @@ public final class FxShow {
 
     /** An animation's particle event: the effect at a locator of the player (animation.*.particle_effects). */
     public static void animParticle(String name, Entity e, String locator) {
-        double[] at = Locators.resolve(e, locator);
-        double yaw = Locators.yaw(e);
-        if (at == null) spawn(name, e, 0, 0, 0, yaw);   // no locator: at the entity's feet
-        else spawn(name, e, at[0], at[1], at[2], yaw);
+        if (SIM.particleCount() > 20000) return;
+        ParticleDef def = BedrockAssets.get(name);
+        if (def == null) return;
+        // bound to the locator: the emitter follows it (an aura on a hand moves with the hand)
+        SIM.spawnBound(def, () -> {
+            if (e.isRemoved()) return null;
+            double[] at = Locators.resolve(e, locator);
+            double yaw = Locators.yaw(e);
+            double l = at == null ? 0 : at[0], u = at == null ? 0 : at[1], f = at == null ? 0 : at[2];   // no locator: at the entity's feet
+            double r = Math.toRadians(yaw), cy = Math.cos(r), sy = Math.sin(r);
+            return new double[] {e.getX() + cy * l - sy * f, e.getY() + u, e.getZ() + sy * l + cy * f, yaw};
+        });
     }
 
     /** An animation's sound event: the resolved sound at the player. */

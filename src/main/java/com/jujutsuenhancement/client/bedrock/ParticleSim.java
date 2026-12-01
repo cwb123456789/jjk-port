@@ -17,11 +17,15 @@ public final class ParticleSim {
 
     public static final class Emitter {
         final ParticleDef def;
-        final double x, y, z;
+        double x, y, z;
         /** Cosine / sine of the emitter's yaw (Minecraft yaw: 0 faces +z); only used when the particle is in local space. */
-        final double cy, sy;
+        double cy, sy;
         /** The emitter's yaw whatever the particle's space is: the plane of the emitter_transform_* billboards. */
-        final double ecy, esy;
+        double ecy, esy;
+        /** an effect bound to something that moves (a locator of an entity): {x, y, z, yaw}, null when it is gone; polled every step */
+        java.util.function.Supplier<double[]> anchor;
+        /** how far the emitter moved in the last step (for the particles in local space) */
+        double mx, my, mz;
         double age;
         java.util.Map<String, Double> vars;
         final double lifetime;
@@ -104,6 +108,15 @@ public final class ParticleSim {
         emitters.add(e);
     }
 
+
+    /** Spawns an emitter that follows {@code anchor} ({x, y, z, yaw}) until the anchor returns null. */
+    public void spawnBound(ParticleDef def, java.util.function.Supplier<double[]> anchor) {
+        double[] a = anchor.get();
+        if (a == null) return;
+        Emitter e = new Emitter(def, a[0], a[1], a[2], a[3]);
+        e.anchor = anchor;
+        emitters.add(e);
+    }
 
     private void fillEmitterCtx(Emitter e) {
         ctx.vars = e.vars;
@@ -218,6 +231,26 @@ public final class ParticleSim {
     public void step(double dt) {
         for (Emitter e : emitters) {
             ParticleDef d = e.def;
+            e.mx = e.my = e.mz = 0;
+            if (e.anchor != null) {
+                double[] a = e.anchor.get();
+                if (a == null) e.anchor = null;
+                else {
+                    e.mx = a[0] - e.x;
+                    e.my = a[1] - e.y;
+                    e.mz = a[2] - e.z;
+                    e.x = a[0];
+                    e.y = a[1];
+                    e.z = a[2];
+                    double er = Math.toRadians(a[3]);
+                    e.ecy = Math.cos(er);
+                    e.esy = Math.sin(er);
+                    if (d.localRotation) {
+                        e.cy = e.ecy;
+                        e.sy = e.esy;
+                    }
+                }
+            }
             if (d.instant) {
                 if (!e.burstDone) {
                     e.burstDone = true;
@@ -256,6 +289,11 @@ public final class ParticleSim {
             p.x += p.vx * dt;
             p.y += p.vy * dt;
             p.z += p.vz * dt;
+            if (d.localPosition) {
+                p.x += p.em.mx;
+                p.y += p.em.my;
+                p.z += p.em.mz;
+            }
             p.rot += p.rotRate * dt;
             p.age += dt;
             if (p.age >= p.life) {

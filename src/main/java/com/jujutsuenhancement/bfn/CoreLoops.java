@@ -34,6 +34,7 @@ final class CoreLoops {
         Scores sc = host.scores();
         if (tick % 200 == 0) DamageRules.grantLoop(host, sc);
         if (tick % 80 == 0) BarrierRules.tick(host, server);
+        if (tick % 10 == 0) Poles.tick(host, server);
         boolean regen = ++regenTick >= 60;
         if (regen) regenTick = 0;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
