@@ -172,4 +172,22 @@ public final class ModItems {
             throw new IllegalStateException(ex);
         }
     }
+
+    /** spawn eggs of the Bedrock creatures (bedrock/eggs.json from tools/build_bfn_eggs.py) */
+    public static final List<RegistryObject<? extends Item>> BFN_EGGS = new ArrayList<>();
+    static {
+        try (java.io.InputStream in = ModItems.class.getResourceAsStream("/assets/" + JujutsuEnhancement.MODID + "/bedrock/eggs.json")) {
+            if (in != null) {
+                com.google.gson.JsonArray rows = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonArray();
+                for (com.google.gson.JsonElement e : rows) {
+                    com.google.gson.JsonObject o = e.getAsJsonObject();
+                    String id = o.get("id").getAsString();
+                    int base = o.get("base").getAsInt(), overlay = o.get("overlay").getAsInt();
+                    BFN_EGGS.add(reg(o.get("slug").getAsString() + "_spawn_egg", () -> new com.jujutsuenhancement.item.BfnSpawnEggItem(id, base, overlay, new Item.Properties())));
+                }
+            }
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
 }
