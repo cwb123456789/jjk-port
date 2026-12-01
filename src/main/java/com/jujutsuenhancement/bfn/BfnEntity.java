@@ -46,6 +46,7 @@ public final class BfnEntity extends Entity {
     private JsonObject def;
     private String loadedFor = "";
     private float hp = 20;
+    private float maxHp = 20;
     private boolean hasHealth;
     private float boxW = 0.6F, boxH = 1.8F;
     private final List<String> queue = new ArrayList<>();
@@ -88,6 +89,7 @@ public final class BfnEntity extends Entity {
         if (h != null) {
             if (h.isJsonObject() && h.getAsJsonObject().has("value")) hp = h.getAsJsonObject().get("value").getAsFloat();
             else if (h.isJsonPrimitive()) hp = h.getAsFloat();
+            maxHp = h.isJsonObject() && h.getAsJsonObject().has("max") ? h.getAsJsonObject().get("max").getAsFloat() : hp;
         }
         JsonElement ph = BedrockEntities.component(this, def, "minecraft:physics");
         boolean gravity = !(ph != null && ph.isJsonObject() && ph.getAsJsonObject().has("has_gravity") && !ph.getAsJsonObject().get("has_gravity").getAsBoolean());
@@ -182,6 +184,7 @@ public final class BfnEntity extends Entity {
             return;
         }
         age++;
+        UiDodge.tick(this);
         boolean b2 = getTags().contains("self_blind2");
         if (b2 != entityData.get(BLIND2)) entityData.set(BLIND2, b2);
         if (!queue.isEmpty()) {
@@ -536,6 +539,7 @@ public final class BfnEntity extends Entity {
         if (level().isClientSide || isRemoved()) return false;
         JsonObject d = def();
         if (d == null) return false;
+        if (UiDodge.beforeHurt(this, amount)) return false;
         JsonElement ds = BedrockEntities.component(this, d, "minecraft:damage_sensor");
         if (ds != null) {
             JsonElement tr = ds.isJsonObject() && ds.getAsJsonObject().has("triggers") ? ds.getAsJsonObject().get("triggers") : ds;
@@ -552,8 +556,21 @@ public final class BfnEntity extends Entity {
         }
         if (!hasHealth) return false;
         hp -= amount;
+        UiDodge.afterHurt(this, amount);
         if (hp <= 0) die();
         return true;
+    }
+
+    float hp() {
+        return hasHealth ? hp : 0;
+    }
+
+    float maxHp() {
+        return Math.max(maxHp, hp);
+    }
+
+    void setHp(float v) {
+        hp = Math.min(v, maxHp());
     }
 
     private void die() {
