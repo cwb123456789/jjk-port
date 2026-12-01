@@ -10,6 +10,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 /** The scoreboard of the Bedrock command engine, saved with the world. */
 public final class BfnData extends SavedData {
     public final Scores scores = new Scores();
+    /** whether the engine is on; a world that has never been switched starts with it on */
+    boolean on = true;
 
     public static BfnData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(BfnData::load, BfnData::new, "jje_bfn");
@@ -17,6 +19,7 @@ public final class BfnData extends SavedData {
 
     static BfnData load(CompoundTag tag) {
         BfnData d = new BfnData();
+        if (tag.contains("on")) d.on = tag.getBoolean("on");
         CompoundTag objs = tag.getCompound("o");
         for (String name : objs.getAllKeys()) {
             d.scores.addObjective(name);
@@ -35,6 +38,7 @@ public final class BfnData extends SavedData {
             objs.put(name, m);
         }
         tag.put("o", objs);
+        tag.putBoolean("on", on);
         return tag;
     }
 }

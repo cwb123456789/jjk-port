@@ -22,7 +22,7 @@ import org.slf4j.Logger;
 
 /**
  * Runs the Bedrock add-on's own functions: every server tick the root list of {@code functions/tick.json} (_scores, _missions, _self_cmds,
- * remove_scores). Off until {@code /jje bfn on}; {@code /jje bfn run <function>} runs one function as the player.
+ * remove_scores). On by default (saved per world, {@code /jje bfn off} stops it); {@code /jje bfn run <function>} runs one function as the player.
  */
 @Mod.EventBusSubscriber(modid = JujutsuEnhancement.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BfnRuntime {
@@ -171,6 +171,18 @@ public final class BfnRuntime {
     }
 
     @SubscribeEvent
+    public static void onStarted(ServerStartedEvent event) {
+        enabled = BfnData.get(event.getServer()).on;
+    }
+
+    private static void switchEngine(MinecraftServer server, boolean on) {
+        enabled = on;
+        BfnData d = BfnData.get(server);
+        d.on = on;
+        d.setDirty();
+    }
+
+    @SubscribeEvent
     public static void onStopping(ServerStoppingEvent event) {
         if (data != null) data.setDirty();
         if (host != null) host.flushTemps();
@@ -209,12 +221,12 @@ public final class BfnRuntime {
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("jje").requires(s -> s.hasPermission(2)).then(Commands.literal("bfn")
                 .then(Commands.literal("on").executes(c -> {
-                    enabled = true;
+                    switchEngine(c.getSource().getServer(), true);
                     c.getSource().sendSuccess(() -> Component.literal("基岩命令引擎: 开"), false);
                     return 1;
                 }))
                 .then(Commands.literal("off").executes(c -> {
-                    enabled = false;
+                    switchEngine(c.getSource().getServer(), false);
                     c.getSource().sendSuccess(() -> Component.literal("基岩命令引擎: 关"), false);
                     return 1;
                 }))
