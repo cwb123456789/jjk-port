@@ -38,6 +38,7 @@ import net.minecraftforge.network.NetworkHooks;
 public final class BfnEntity extends Entity {
     private static final EntityDataAccessor<String> BID = SynchedEntityData.defineId(BfnEntity.class, EntityDataSerializers.STRING);
     /** the entity's properties as {@code name=value;...} for the client (its render controller reads them) */
+    private static final EntityDataAccessor<Boolean> BLIND2 = SynchedEntityData.defineId(BfnEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> PROPS = SynchedEntityData.defineId(BfnEntity.class, EntityDataSerializers.STRING);
     private String propsText = null;
     private final Map<String, Double> propsMap = new HashMap<>();
@@ -107,6 +108,7 @@ public final class BfnEntity extends Entity {
     protected void defineSynchedData() {
         entityData.define(BID, "");
         entityData.define(PROPS, "");
+        entityData.define(BLIND2, false);
     }
 
     /** server: publishes the properties to the clients */
@@ -123,6 +125,11 @@ public final class BfnEntity extends Entity {
         }
         String s = sb.toString();
         if (!s.equals(entityData.get(PROPS))) entityData.set(PROPS, s);
+    }
+
+    /** client: carries the tag self_blind2 (hidden from the players who are delusional) */
+    public boolean blind2() {
+        return entityData.get(BLIND2);
     }
 
     /** client: a property of the entity (0 when unknown) */
@@ -175,6 +182,8 @@ public final class BfnEntity extends Entity {
             return;
         }
         age++;
+        boolean b2 = getTags().contains("self_blind2");
+        if (b2 != entityData.get(BLIND2)) entityData.set(BLIND2, b2);
         if (!queue.isEmpty()) {
             List<String> q = new ArrayList<>(queue);
             queue.clear();

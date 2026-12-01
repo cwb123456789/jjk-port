@@ -41,7 +41,11 @@ public final class BfnEntityRenderer extends EntityRenderer<BfnEntity> {
 
     @Override
     public boolean shouldRender(BfnEntity e, Frustum frustum, double x, double y, double z) {
-        return EntityDefs.get(e.bid()) != null;
+        if (EntityDefs.get(e.bid()) == null) return false;
+        int vis = com.jujutsuenhancement.client.ui.HudClient.vis();
+        // scripts/index.js: Takada-chan is seen only by the players with the tag "delusional"; self_blind2 things not by them
+        if (e.bid().equals("ds:takada_chan") && (vis & 1) == 0) return false;
+        return !(e.blind2() && (vis & 1) != 0);
     }
 
     @Override

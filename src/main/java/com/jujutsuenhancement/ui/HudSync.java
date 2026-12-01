@@ -97,7 +97,8 @@ public final class HudSync {
                 || tags.contains("plusultra_victim") || tags.contains("plusultra_brother") || tags.contains("delusional_cutscene")
                 || tags.contains("stats") || tags.contains("menu")) flags |= 128;
         int level = s.get("level");
-        int[] nums = {energy, cap, health, healthMax, absorption, flags, exp, expMax, level, evade, heat, fever};
+        int vis = (tags.contains("delusional") ? 1 : 0) | (tags.contains("self_blind") ? 2 : 0) | (tags.contains("cutscene_vision") ? 4 : 0);
+        int[] nums = {energy, cap, health, healthMax, absorption, flags, exp, expMax, level, evade, heat, fever, vis};
         Object[] last = LAST.get(p.getUUID());
         long now = p.level().getGameTime();
         if (last != null && last[0].equals(title) && Arrays.equals((int[]) last[1], nums) && now - (Long) last[2] < 20) return;
