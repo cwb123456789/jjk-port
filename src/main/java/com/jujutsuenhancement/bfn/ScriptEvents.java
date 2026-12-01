@@ -60,6 +60,7 @@ final class ScriptEvents {
             case "ds:what_is_your_type" -> {
                 if (e instanceof net.minecraft.server.level.ServerPlayer sp) com.jujutsuenhancement.ui.Forms.openTypeQuestion(sp);
             }
+            case "ds:anime_clash", "ds:anime_clash_linear", "ds:anime_clash_zigzag" -> AnimeClash.run(host, e, id, args);
             case "ds:dark_zone_start_entity" -> DarkZone.start(host, e, args, true);
             case "ds:dark_zone_start_point" -> DarkZone.start(host, e, args, false);
             case "ds:dark_zone_end" -> DarkZone.stop();
