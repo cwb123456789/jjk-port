@@ -97,7 +97,32 @@ SNAP = {'head': [0, 24, 0], 'body': [0, 24, 0], 'leftArm': [5, 22, 0], 'rightArm
         'leftLeg': [1.9, 12, 0], 'rightLeg': [-1.9, 12, 0]}
 
 
+ITEM_ARM = {'rightItem': 'rightArm', 'rightitem': 'rightArm', 'leftItem': 'leftArm', 'leftitem': 'leftArm'}
+
+
+def attach_items(geo):
+    """The item bones (rightItem / leftItem) are children of the player's arms in Bedrock: a weapon geometry that lists one
+    without a parent (the daggers, the mountain buster) still follows the arm, so it gets the arm bone as its parent."""
+    names = {b['name'] for b in geo['bones']}
+    for b in list(geo['bones']):
+        arm = ITEM_ARM.get(b['name'])
+        if arm is None:
+            continue
+        top = b
+        while top.get('parent') and top['parent'] in names:
+            top = next(x for x in geo['bones'] if x['name'] == top['parent'])
+            if top['name'] == arm:
+                break
+        if top['name'] == arm:
+            continue
+        if arm not in names:
+            geo['bones'].append({'name': arm, 'pivot': list(SNAP[arm])})
+            names.add(arm)
+        top['parent'] = arm
+
+
 def untrack(geo):
+    attach_items(geo)
     bones = {b['name']: b for b in geo['bones']}
     for b in geo['bones']:
         if b['name'] in SNAP and not b.get('cubes'):
@@ -155,12 +180,27 @@ def wearables(bp):
     return rows
 
 
+def weapons(bp):
+    """ids (without ds:) of the weapons (items/weps) of the behavior pack"""
+    return [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(bp, 'items', 'weps', '*.json')))]
+
+
 def main(src, dst, bp=None):
     for d in ('geo', 'animations', os.path.join('textures', 'armor')):
         os.makedirs(os.path.join(dst, d), exist_ok=True)
     table = []
     ids = list(IDS)
+    wtable = []
     if bp:
+        for ident in weapons(bp):
+            desc = attachable(src, ident)
+            geo = geometry(src, desc['geometry']['default'])[1] if desc else None
+            has_model = bool(geo) and any(b.get('cubes') for b in geo['bones'])
+            animate = [k for e in ((desc or {}).get('scripts') or {}).get('animate', []) for k in (e if isinstance(e, dict) else {e: 1})]
+            idle = ((desc or {}).get('animations') or {}).get('idle') if 'idle' in animate else None
+            wtable.append({'id': ident, 'model': has_model, 'idle': idle})
+            if has_model and ident not in ids:
+                ids.append(ident)
         for ident, w, dur, ench in wearables(bp):
             desc = attachable(src, ident)
             has_model = bool(desc) and geometry(src, desc['geometry']['default'])[1] is not None
@@ -191,7 +231,7 @@ def main(src, dst, bp=None):
         else:
             shutil.copyfile(tex, os.path.join(dst, 'textures', 'armor', ident + '.png'))
         anims = animations(src, set((desc.get('animations') or {}).values()))
-        for row in table:
+        for row in table + wtable:
             if row['id'] == ident and row['idle'] not in anims:
                 row['idle'] = None   # the attachable names an animation that no file of the addon defines: nothing plays
         with open(os.path.join(dst, 'animations', ident + '.animation.json'), 'w', encoding='utf-8') as fh:
@@ -200,6 +240,8 @@ def main(src, dst, bp=None):
     if bp:
         with open(os.path.join(dst, 'bedrock', 'armor.json'), 'w', encoding='utf-8') as fh:
             json.dump(table, fh, ensure_ascii=False, separators=(',', ':'))
+        with open(os.path.join(dst, 'bedrock', 'weapons.json'), 'w', encoding='utf-8') as fh:
+            json.dump(wtable, fh, ensure_ascii=False, separators=(',', ':'))
 
 
 if __name__ == '__main__':

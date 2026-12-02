@@ -1,0 +1,54 @@
+package com.jujutsuenhancement.item;
+
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoItem;
+import software.bernie.geckolib.animatable.SingletonGeoAnimatable;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
+
+/**
+ * A cursed tool (咒具) of the addon other than the katana. Its skills are the addon's own functions (held item + the
+ * detect_left / detect_right / Sneaking scores, run by the Bedrock command engine); what the item adds is the model the
+ * addon's attachable draws on the holder (geo/<id>.geo.json, see HeldWeaponLayer) and its idle animation.
+ */
+public class BedrockWeaponItem extends BedrockItem implements GeoItem {
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private final String id;
+    @Nullable
+    private final String idleAnimation;
+    private final boolean hasModel;
+
+    public BedrockWeaponItem(String id, boolean hasModel, @Nullable String idleAnimation) {
+        super(new Properties().stacksTo(1));
+        this.id = id;
+        this.hasModel = hasModel;
+        this.idleAnimation = idleAnimation;
+        SingletonGeoAnimatable.registerSyncedAnimatable(this);
+    }
+
+    public String id() {
+        return id;
+    }
+
+    public boolean hasModel() {
+        return hasModel;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        if (idleAnimation == null) return;
+        controllers.add(new AnimationController<>(this, "idle", 0, state -> {
+            state.setAnimation(RawAnimation.begin().thenLoop(idleAnimation));
+            return PlayState.CONTINUE;
+        }));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+}

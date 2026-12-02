@@ -1,0 +1,29 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.festering_life_blade.firstperson": {
+   "loop": true,
+   "bones": {
+    "rightItem": {
+     "rotation": [
+      -32.1473,
+      62.8481,
+      -46.5851
+     ],
+     "position": [
+      6,
+      -1,
+      5
+     ]
+    },
+    "rightArm": {
+     "position": [
+      2,
+      0,
+      17
+     ]
+    }
+   }
+  }
+ }
+}

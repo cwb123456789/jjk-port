@@ -51,6 +51,24 @@ ITEMS = {
     'amberbeastfulla': 'generated',
     'amberbeastfull': 'generated',
     'katana': 'handheld',
+    # cursed tools (items/weps; bedrock/weapons.json): flat icon, drawn in hand by the attachable's geometry
+    'beru_daggers': 'generated',
+    'black_blade': 'generated',
+    'calamity_claws': 'generated',
+    'executioners_sword': 'generated',
+    'extermination_sword': 'generated',
+    'festering_life_blade': 'generated',
+    'hand_sword': 'generated',
+    'hiten': 'generated',
+    'inverted_spear': 'generated',
+    'kamutoke': 'generated',
+    'mountain_buster': 'generated',
+    'nyoi_staff': 'generated',
+    'playful_cloud': 'generated',
+    'playful_cloud_sharpened': 'generated',
+    'shadow_style_katana': 'generated',
+    'slaughter_demon': 'generated',
+    'soul_sword': 'generated',
     # techniques (术式); the icons are the ones the item definitions name (limitless2 shows the limitless3 texture and vice versa)
     'limitless2': 'generated',
     'limitless3': 'generated',
@@ -75,7 +93,9 @@ ITEMS = {
     'yuji_blood_manipulation': 'generated',
 }
 # items that a layer draws in the third person with their own geometry: the flat model is shrunk to nothing there
-HIDDEN_THIRD_PERSON = {'katana'}
+HIDDEN_THIRD_PERSON = {'beru_daggers', 'black_blade', 'executioners_sword', 'festering_life_blade', 'hand_sword', 'inverted_spear', 'katana', 'mountain_buster', 'nyoi_staff', 'playful_cloud_sharpened', 'slaughter_demon', 'soul_sword'}
+# weapons whose attachable draws nothing at all (geometry.nothing / a geometry the addon does not define): nothing in hand either
+NO_MODEL_WEAPONS = {'calamity_claws', 'extermination_sword', 'hiten', 'kamutoke', 'playful_cloud', 'shadow_style_katana'}
 
 
 def air_items(src):
@@ -170,7 +190,7 @@ def main(src, dst):
         with open(os.path.join(dst, 'models', 'item', ident + '.json'), 'w', encoding='utf-8') as fh:
             model = {'parent': 'minecraft:item/' + parent, 'textures': {'layer0': 'jujutsuenhancement:item/' + ident}}
             zero = {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0, 0, 0]}
-            if ident in AIR:
+            if ident in AIR or ident in NO_MODEL_WEAPONS:
                 model['display'] = {'thirdperson_righthand': zero, 'thirdperson_lefthand': zero, 'firstperson_righthand': zero,
                                     'firstperson_lefthand': zero}
             elif ident in HIDDEN_THIRD_PERSON:

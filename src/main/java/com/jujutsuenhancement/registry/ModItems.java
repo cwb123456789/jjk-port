@@ -160,6 +160,27 @@ public final class ModItems {
         }
     }
 
+    // ---- cursed tools (items/weps): bedrock/weapons.json from tools/build_armor_assets.py; the katana has its own class
+    static {
+        try (java.io.InputStream in = ModItems.class.getResourceAsStream("/assets/" + JujutsuEnhancement.MODID + "/bedrock/weapons.json")) {
+            if (in != null) {
+                java.util.Set<String> have = new java.util.HashSet<>();
+                for (RegistryObject<? extends Item> o : TAB) have.add(o.getId().getPath());
+                com.google.gson.JsonArray rows = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonArray();
+                for (com.google.gson.JsonElement e : rows) {
+                    com.google.gson.JsonObject o = e.getAsJsonObject();
+                    String id = o.get("id").getAsString();
+                    if (have.contains(id)) continue;
+                    boolean model = o.get("model").getAsBoolean();
+                    String idle = o.get("idle").isJsonNull() ? null : o.get("idle").getAsString();
+                    reg(id, () -> new com.jujutsuenhancement.item.BedrockWeaponItem(id, model, idle));
+                }
+            }
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
     // ---- the remaining technique / skill / utility items of the behaviour pack (bedrock/items_generic.json): plain items whose use is
     // handled by the Bedrock functions (itemUse:<id> tag); the ones above stay as they are.
     static {
