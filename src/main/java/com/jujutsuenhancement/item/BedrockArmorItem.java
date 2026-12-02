@@ -34,6 +34,7 @@ public class BedrockArmorItem extends ArmorItem implements GeoItem {
     private final String idleAnimation;
     private final int damageChanceMin;
     private final int damageChanceMax;
+    private final boolean hasModel;
 
     /**
      * @param id            the addon's id without the "ds:" prefix, also the name of the geo / texture / animation files
@@ -45,11 +46,18 @@ public class BedrockArmorItem extends ArmorItem implements GeoItem {
      */
     public BedrockArmorItem(String id, Type type, int protection, int durability, int enchantability,
                             int damageChanceMin, int damageChanceMax, @Nullable String idleAnimation) {
+        this(id, type, protection, durability, enchantability, damageChanceMin, damageChanceMax, idleAnimation, true);
+    }
+
+    /** @param hasModel false when the add-on has no attachable for the piece (the Mahoraga wheel, the Idle Transfiguration body): it is worn but draws nothing */
+    public BedrockArmorItem(String id, Type type, int protection, int durability, int enchantability,
+                            int damageChanceMin, int damageChanceMax, @Nullable String idleAnimation, boolean hasModel) {
         super(new BedrockArmorMaterial(id, type, protection, durability, enchantability), type, new Properties().stacksTo(1));
         this.id = id;
         this.idleAnimation = idleAnimation;
         this.damageChanceMin = damageChanceMin;
         this.damageChanceMax = damageChanceMax;
+        this.hasModel = hasModel;
         SingletonGeoAnimatable.registerSyncedAnimatable(this);
     }
 
@@ -66,6 +74,12 @@ public class BedrockArmorItem extends ArmorItem implements GeoItem {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         BedrockItem.addLore(this, tooltip);
         super.appendHoverText(stack, level, tooltip, flag);
+    }
+
+    /** a piece without an attachable is drawn with a fully transparent texture on the vanilla armour model */
+    @Override
+    public String getArmorTexture(ItemStack stack, net.minecraft.world.entity.Entity entity, EquipmentSlot slot, String type) {
+        return hasModel ? super.getArmorTexture(stack, entity, slot, type) : "jujutsuenhancement:textures/item/blank.png";
     }
 
     /** minecraft:durability.damage_chance: a hit wears the piece out only with a chance of min..max percent. */
@@ -91,6 +105,7 @@ public class BedrockArmorItem extends ArmorItem implements GeoItem {
 
     @Override
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        if (!hasModel) return;
         consumer.accept(new IClientItemExtensions() {
             private BedrockArmorRenderer renderer;
 

@@ -47,20 +47,7 @@ public final class ModItems {
     public static final RegistryObject<Item> ROUGH_CRYSTAL =
             reg("rough_crystal", () -> new RoughCrystalItem(new Item.Properties().stacksTo(64)));
 
-    // ---- equipment (items/armour/*.json + attachables/fits/*.json); numbers are protection / durability / enchantability / damage chance
-
-    /** ds:pigs_crown, "猪之冠", helmet, protection 6. The attachable has no animation. */
-    public static final RegistryObject<Item> PIGS_CROWN =
-            reg("pigs_crown", () -> new BedrockArmorItem("pigs_crown", ArmorItem.Type.HELMET, 6, 9999, 14, 60, 100, null));
-
-    /** ds:gojo_cloak, "决战之袍", chestplate, protection 1, idle animation animation.gojo_cloak.idle. */
-    public static final RegistryObject<Item> GOJO_CLOAK =
-            reg("gojo_cloak", () -> new BedrockArmorItem("gojo_cloak", ArmorItem.Type.CHESTPLATE, 1, 9999, 14, 60, 100,
-                    "animation.gojo_cloak.idle"));
-
-    /** ds:kusakabe_fit, "最强の穿搭", leggings (its model is a whole outfit), protection 1. */
-    public static final RegistryObject<Item> KUSAKABE_FIT =
-            reg("kusakabe_fit", () -> new BedrockArmorItem("kusakabe_fit", ArmorItem.Type.LEGGINGS, 1, 9999, 14, 60, 100, null));
+    // ---- equipment: see the armour loop below (bedrock/armor.json from tools/build_armor_assets.py)
 
     /** ds:flyhead spawn egg; the addon's colours "#1144262" / "#000000" (the first has 7 digits, Bedrock keeps the low 24 bits). */
     public static final RegistryObject<Item> FLYHEAD_SPAWN_EGG =
@@ -150,6 +137,28 @@ public final class ModItems {
     /** jjkshortcut:quick_command, "咒术觉醒快捷指令": opens the quick-command menu. */
     public static final RegistryObject<Item> QUICK_COMMAND =
             reg("quick_command", () -> new com.jujutsuenhancement.item.QuickCommandItem(new Item.Properties().stacksTo(1)));
+
+    // ---- equipment (items/armour/*.json + attachables/fits/*.json): every wearable item of the add-on, with its own protection,
+    // durability, enchantability and damage chance (bedrock/armor.json); the model, texture and idle animation are looked up by id.
+    static {
+        try (java.io.InputStream in = ModItems.class.getResourceAsStream("/assets/" + JujutsuEnhancement.MODID + "/bedrock/armor.json")) {
+            if (in != null) {
+                com.google.gson.JsonArray rows = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonArray();
+                for (com.google.gson.JsonElement e : rows) {
+                    com.google.gson.JsonObject o = e.getAsJsonObject();
+                    String id = o.get("id").getAsString();
+                    ArmorItem.Type type = ArmorItem.Type.valueOf(o.get("slot").getAsString());
+                    int protection = o.get("protection").getAsInt(), durability = o.get("durability").getAsInt(),
+                            enchant = o.get("enchantability").getAsInt(), dmin = o.get("damageMin").getAsInt(), dmax = o.get("damageMax").getAsInt();
+                    String idle = o.get("idle").isJsonNull() ? null : o.get("idle").getAsString();
+                    boolean model = o.get("model").getAsBoolean();
+                    reg(id, () -> new BedrockArmorItem(id, type, protection, durability, enchant, dmin, dmax, idle, model));
+                }
+            }
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
 
     // ---- the remaining technique / skill / utility items of the behaviour pack (bedrock/items_generic.json): plain items whose use is
     // handled by the Bedrock functions (itemUse:<id> tag); the ones above stay as they are.

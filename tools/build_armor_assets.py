@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Exports the equipment (attachables) of the Bedrock addon that the mod has ported: geometry, texture, animation.
 
-usage: build_armor_assets.py <scratchpad with rp1/ rp4/ rp8/ rpnew/> <resources/assets/jujutsuenhancement>
+usage: build_armor_assets.py <scratchpad with rp1/ rp4/ rp8/ rpnew/> <resources/assets/jujutsuenhancement> [<behavior pack dir>]
+
+With the behavior pack every wearable item (minecraft:wearable of items/**) is exported, and bedrock/armor.json gets one
+row per piece: slot, protection, durability (0 = none), damage chance, enchantability, idle animation (only when the
+attachable's scripts.animate plays it) and whether the attachable has a model. Without it only IDS is exported.
 
 For every id the attachable (attachables/**/<id>.json of the resource pack) names the geometry, the texture and the
 animations. This writes
@@ -22,6 +26,7 @@ import sys
 
 TRACKED = {'head', 'body', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg', 'hat'}
 IDS = ['pigs_crown', 'gojo_cloak', 'kusakabe_fit', 'katana']
+SLOTS = {'slot.armor.head': 'HELMET', 'slot.armor.chest': 'CHESTPLATE', 'slot.armor.legs': 'LEGGINGS', 'slot.armor.feet': 'BOOTS'}
 PACKS = ['rpnew', 'rp8', 'rp4', 'rp1']
 
 
@@ -135,10 +140,39 @@ def animations(src, names):
     return out
 
 
-def main(src, dst):
+def wearables(bp):
+    """[(id without ds:, wearable component, durability, enchantable)] of the behavior pack, in file order"""
+    rows = []
+    for f in sorted(glob.glob(os.path.join(bp, 'items', '**', '*.json'), recursive=True)):
+        try:
+            it = load(f)['minecraft:item']
+        except Exception:
+            continue
+        c = it['components']
+        if 'minecraft:wearable' in c:
+            rows.append((it['description']['identifier'].split(':', 1)[1], c['minecraft:wearable'],
+                         c.get('minecraft:durability'), c.get('minecraft:enchantable')))
+    return rows
+
+
+def main(src, dst, bp=None):
     for d in ('geo', 'animations', os.path.join('textures', 'armor')):
         os.makedirs(os.path.join(dst, d), exist_ok=True)
-    for ident in IDS:
+    table = []
+    ids = list(IDS)
+    if bp:
+        for ident, w, dur, ench in wearables(bp):
+            desc = attachable(src, ident)
+            has_model = bool(desc) and geometry(src, desc['geometry']['default'])[1] is not None
+            animate = [k for e in ((desc or {}).get('scripts') or {}).get('animate', []) for k in (e if isinstance(e, dict) else {e: 1})]
+            idle = ((desc or {}).get('animations') or {}).get('idle') if 'idle' in animate else None
+            dc = (dur or {}).get('damage_chance') or {'min': 100, 'max': 100}
+            table.append({'id': ident, 'slot': SLOTS[w['slot']], 'protection': w.get('protection', 0),
+                          'durability': (dur or {}).get('max_durability', 0), 'damageMin': dc['min'], 'damageMax': dc['max'],
+                          'enchantability': (ench or {}).get('value', 0), 'idle': idle, 'model': has_model})
+            if has_model and ident not in ids:
+                ids.append(ident)
+    for ident in ids:
         desc = attachable(src, ident)
         if desc is None:
             print('missing attachable', ident)
@@ -157,10 +191,16 @@ def main(src, dst):
         else:
             shutil.copyfile(tex, os.path.join(dst, 'textures', 'armor', ident + '.png'))
         anims = animations(src, set((desc.get('animations') or {}).values()))
+        for row in table:
+            if row['id'] == ident and row['idle'] not in anims:
+                row['idle'] = None   # the attachable names an animation that no file of the addon defines: nothing plays
         with open(os.path.join(dst, 'animations', ident + '.animation.json'), 'w', encoding='utf-8') as fh:
             json.dump({'format_version': '1.8.0', 'animations': anims}, fh, indent=1)
         print(ident, 'geo', os.path.relpath(gfile, src), 'bones', [b['name'] for b in geo['bones']][:6], '... anims', list(anims))
+    if bp:
+        with open(os.path.join(dst, 'bedrock', 'armor.json'), 'w', encoding='utf-8') as fh:
+            json.dump(table, fh, ensure_ascii=False, separators=(',', ':'))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
