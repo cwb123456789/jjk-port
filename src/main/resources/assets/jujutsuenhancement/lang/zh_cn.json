@@ -2726,5 +2726,20 @@
   "item.jujutsuenhancement.toji_reawakened_spawn_egg": "§r§l§f[§r§4 未评级 §r§l§f]§r§f 伏黑甚尔 (降灵) 生成蛋",
   "item.jujutsuenhancement.uro_takako_spawn_egg": "§r§l§f[§r§5 特级术师 §r§l§f]§r§f 乌鹭亨子 生成蛋",
   "item.jujutsuenhancement.yuji_itadori_spawn_egg": "§r§l§f[§r§c 1级术师 §r§l§f]§r§f 虎杖悠仁 (涩谷事变) 生成蛋",
-  "item.jujutsuenhancement.yuji_itadori_awakened_spawn_egg": "§r§l§f[§r§5 特级术师 §r§l§f]§r§f 虎杖悠仁 (新宿决战) 生成蛋"
+  "item.jujutsuenhancement.yuji_itadori_awakened_spawn_egg": "§r§l§f[§r§5 特级术师 §r§l§f]§r§f 虎杖悠仁 (新宿决战) 生成蛋",
+  "item.jujutsuenhancement.row_cursed_techniques": "§l§e—— 术式 ——",
+  "item.jujutsuenhancement.row_relics": "§l§e—— 咒物 ——",
+  "item.jujutsuenhancement.row_cursed_tools": "§l§e—— 咒具 ——",
+  "item.jujutsuenhancement.row_combat_styles": "§l§e—— 体术 ——",
+  "item.jujutsuenhancement.row_creative_items": "§l§e—— 创造物品 ——",
+  "item.jujutsuenhancement.row_outfit": "§l§e—— 服装 ——",
+  "item.jujutsuenhancement.row_other": "§l§e—— 其他 ——",
+  "item.jujutsuenhancement.row_cursed_seals": "§l§e—— 咒物封符纸 ——",
+  "item.jujutsuenhancement.row_secret_quest": "§l§e—— 秘密任务 ——",
+  "item.jujutsuenhancement.row_ability_items": "§l§e—— 技能物品 ——",
+  "item.jujutsuenhancement.row_spawn_eggs": "§l§e—— 生物蛋 ——",
+  "item.jujutsuenhancement.blank": "",
+  "itemGroup.jujutsuenhancement.equipment": "咒术觉醒 · 装备",
+  "itemGroup.jujutsuenhancement.items": "咒术觉醒 · 物品",
+  "itemGroup.jujutsuenhancement.nature": "咒术觉醒 · 自然"
 }

@@ -2726,5 +2726,20 @@
   "item.jujutsuenhancement.toji_reawakened_spawn_egg": "§r§f[§4 N/A §r§f] Toji Fushiguro (Reawakened)",
   "item.jujutsuenhancement.uro_takako_spawn_egg": "§r§f[§5 Special Grade §r§f] Uro Takako",
   "item.jujutsuenhancement.yuji_itadori_spawn_egg": "§r§f[§c Semi-Grade 1 §r§f] Yuji Itadori (Shibuya Incident)",
-  "item.jujutsuenhancement.yuji_itadori_awakened_spawn_egg": "§r§f[§5 Special Grade §r§f] Awakened Yuji Itadori (Shinjiku Showdown)"
+  "item.jujutsuenhancement.yuji_itadori_awakened_spawn_egg": "§r§f[§5 Special Grade §r§f] Awakened Yuji Itadori (Shinjiku Showdown)",
+  "item.jujutsuenhancement.row_cursed_techniques": "§l§e-- Cursed Techniques --",
+  "item.jujutsuenhancement.row_relics": "§l§e-- Relics --",
+  "item.jujutsuenhancement.row_cursed_tools": "§l§e-- Cursed Tools --",
+  "item.jujutsuenhancement.row_combat_styles": "§l§e-- Combat Styles --",
+  "item.jujutsuenhancement.row_creative_items": "§l§e-- Creative Items --",
+  "item.jujutsuenhancement.row_outfit": "§l§e-- Outfits --",
+  "item.jujutsuenhancement.row_other": "§l§e-- Other --",
+  "item.jujutsuenhancement.row_cursed_seals": "§l§e-- Cursed Seals --",
+  "item.jujutsuenhancement.row_secret_quest": "§l§e-- Secret Quest --",
+  "item.jujutsuenhancement.row_ability_items": "§l§e-- Ability Items --",
+  "item.jujutsuenhancement.row_spawn_eggs": "§l§e-- Spawn Eggs --",
+  "item.jujutsuenhancement.blank": "",
+  "itemGroup.jujutsuenhancement.equipment": "Jujutsu Awakening - Equipment",
+  "itemGroup.jujutsuenhancement.items": "Jujutsu Awakening - Items",
+  "itemGroup.jujutsuenhancement.nature": "Jujutsu Awakening - Nature"
 }

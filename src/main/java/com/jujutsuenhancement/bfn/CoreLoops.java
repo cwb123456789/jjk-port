@@ -35,6 +35,12 @@ final class CoreLoops {
         if (tick % 200 == 0) DamageRules.grantLoop(host, sc);
         if (tick % 80 == 0) BarrierRules.tick(host, server);
         if (tick % 40 == 0) BloodDilution.tick(server);
+        // The add-on's opening menu (tag "menu": black camera fade, invisibility, looking down, HUD hidden) is not ported, so a
+        // player must never stay in it: the add-on's own "menu off" mode (_scores: menuoff Mode = one Mode -> menu_end) is kept on.
+        if (tick % 20 == 0 && sc.objective("Mode") != null) {
+            sc.set("Mode", "one", 1);
+            sc.set("Mode", "menuoff", 1);
+        }
         if (tick % 10 == 0) Poles.tick(host, server);
         boolean regen = ++regenTick >= 60;
         if (regen) regenTick = 0;

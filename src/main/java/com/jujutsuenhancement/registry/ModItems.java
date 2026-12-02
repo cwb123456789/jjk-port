@@ -173,6 +173,16 @@ public final class ModItems {
         }
     }
 
+    // ---- layout cells of the creative tabs (not listed in TAB, see CreativeLayout)
+    /** the groups of the add-on's creative menu, in the order of their rows */
+    public static final String[] ROW_GROUPS = {"cursed_techniques", "relics", "cursed_tools", "combat_styles", "creative_items", "outfit",
+            "other", "cursed_seals", "secret_quest", "ability_items", "spawn_eggs"};
+    public static final java.util.Map<String, RegistryObject<Item>> ROW_HEADERS = new java.util.LinkedHashMap<>();
+    public static final RegistryObject<Item> BLANK = ITEMS.register("blank", () -> new com.jujutsuenhancement.item.RowMarkItem(true));
+    static {
+        for (String g : ROW_GROUPS) ROW_HEADERS.put(g, ITEMS.register("row_" + g, () -> new com.jujutsuenhancement.item.RowMarkItem(false)));
+    }
+
     /** spawn eggs of the Bedrock creatures (bedrock/eggs.json from tools/build_bfn_eggs.py) */
     public static final List<RegistryObject<? extends Item>> BFN_EGGS = new ArrayList<>();
     static {
