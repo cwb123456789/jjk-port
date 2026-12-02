@@ -325,6 +325,99 @@ final class Bezier {
         }
     }
 
+    /** ds:bezier_shoot_pincer [up_down] <type> <name> [spread:] [speed:] [distance:] [headparticle:] [trail space] [homing ..] [no_repeat]: two arcs bowing out and meeting again */
+    static void pincer(McHost h, Engine eng, Ctx c, Entity shooter, List<String> a) {
+        if (a.size() < 2) return;
+        int off = a.get(0).equals("up_down") ? 1 : 0;
+        if (a.size() < 2 + off) return;
+        host = h;
+        String type = a.get(off), name = a.get(1 + off);
+        double spread = 6, speed = 20, dist = 20, trailSpace = 0.1;
+        String trail = null, head = null, mode = "slowturn";
+        boolean homing = false, noRepeat = false;
+        int delay = 0;
+        for (int i = 2 + off; i < a.size(); i++) {
+            String s = a.get(i);
+            if (s.startsWith("spread:")) spread = num(s.split(":")[1], 6, false);
+            else if (s.startsWith("speed:")) {
+                double v = num(s.split(":")[1], 20, false);
+                speed = v <= 0 ? 20 : v;
+            } else if (s.startsWith("distance:")) {
+                double v = num(s.split(":")[1], 20, false);
+                dist = v <= 0 ? 20 : v;
+            } else if (s.startsWith("headparticle:")) head = s.split(":")[1];
+        }
+        boolean foundTrail = false;
+        for (int i = 2 + off; i < a.size(); i++) {
+            String s = a.get(i);
+            if (s.startsWith("spread:") || s.startsWith("speed:") || s.startsWith("distance:") || s.startsWith("headparticle:")) continue;
+            if (s.equals("homing")) {
+                homing = true;
+                if (i + 1 < a.size() && isNum(a.get(i + 1))) delay = (int) Double.parseDouble(a.get(++i));
+                if (i + 1 < a.size()) {
+                    String nx = a.get(i + 1);
+                    if (nx.equals("slowturn") || nx.equals("fastturn") || nx.equals("smart_track")) {
+                        mode = nx;
+                        i++;
+                    }
+                }
+                continue;
+            }
+            if (s.equals("no_repeat")) {
+                noRepeat = true;
+                continue;
+            }
+            if (!foundTrail && !isNum(s)) {
+                trail = s;
+                foundTrail = true;
+            } else if (foundTrail && isNum(s)) trailSpace = Double.parseDouble(s);
+        }
+        ServerLevel lv = h.level(c.dim());
+        if (lv == null) return;
+        Vec3 vd = shooter.getViewVector(1f);
+        V origin = new V(shooter.getX(), shooter.getY() + 1.2, shooter.getZ());
+        V endPt = new V(origin.x + vd.x * dist, origin.y + vd.y * dist, origin.z + vd.z * dist);
+        double flat = Math.sqrt(vd.x * vd.x + vd.z * vd.z);
+        if (flat == 0) flat = 1;
+        double rx = vd.z / flat, rz = -vd.x / flat;
+        double mx = (origin.x + endPt.x) * 0.5, my = (origin.y + endPt.y) * 0.5, mz = (origin.z + endPt.z) * 0.5;
+        for (int sign : new int[] {1, -1}) {
+            V spawn = new V(origin.x + rx * sign + vd.x * 0.1, origin.y + vd.y * 0.1, origin.z + rz * sign + vd.z * 0.1);
+            V arcEnd = new V(endPt.x + rx * sign, endPt.y, endPt.z + rz * sign);
+            V cp = new V(mx + rx * sign * spread, my + spread * 0.5, mz + rz * sign * spread);
+            Entity proj = BedrockEntities.create(lv, type);
+            if (proj == null) return;
+            proj.moveTo(spawn.x, spawn.y, spawn.z, 0, 0);
+            if (!name.isEmpty() && !name.equals("null") && !name.equals("none")) proj.setCustomName(net.minecraft.network.chat.Component.literal(name));
+            lv.addFreshEntity(proj);
+            h.track(proj, c.dim());
+            BedrockEntities.start(proj, null);
+            P p = new P();
+            p.proj = proj;
+            p.dim = c.dim();
+            p.start = spawn.copy();
+            p.c1 = cp;
+            p.c2 = cp.copy();
+            p.end = arcEnd;
+            p.last = spawn.copy();
+            p.speed = speed;
+            p.trail = trail;
+            p.head = head;
+            p.trailSpacing = trailSpace;
+            p.homingOn = homing;
+            p.homingDelay = delay;
+            p.homingMode = mode;
+            p.noRepeat = noRepeat;
+            p.shooterKey = new McEnt(shooter, c.dim()).key();
+            p.projType = new McEnt(proj, c.dim()).typeId();
+            ACTIVE.put(proj.getUUID().toString(), p);
+        }
+        if (!looping) {
+            looping = true;
+            h.addTask(() -> tick(eng));
+        }
+    }
+
     private static boolean isNum(String s) {
         try {
             Double.parseDouble(s);

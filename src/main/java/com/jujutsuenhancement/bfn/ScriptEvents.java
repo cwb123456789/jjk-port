@@ -54,9 +54,7 @@ final class ScriptEvents {
             case "ds:regeneration" -> {
                 if (e instanceof net.minecraft.world.entity.LivingEntity le) le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 20, 6, false, false));
             }
-            case "ds:backward2", "ds:backward5", "ds:leapbackwards", "ds:leapforwardss", "ds:dismantle_small", "sl:knockback", "ds:D1", "ds:D2", "ds:D3", "ds:D4", "ds:D5", "ds:D6", "ds:D7", "ds:D8", "ds:D9", "ds:D10", "ds:dismantle", "ds:dismantle_quick", "ds:dismantle_quick2", "ds:wcs", "ds:wcs2",
-                 "ds:granite_beam_green", "ds:granite_beam_purple", "ds:granite_beam_red", "ds:granite_beam_blue", "ds:granite_beam_blue_spread",
-                 "ds:granite_beam_red_spread", "ds:granite_beam_green_spread", "ds:granite_beam_purple_spread" -> { }   // the Bedrock scripts have no handler: nothing happens there either
+            case "ds:backward2", "ds:backward5", "ds:leapbackwards", "ds:leapforwardss", "ds:dismantle_small", "sl:knockback", "ds:D1", "ds:D2", "ds:D3", "ds:D4", "ds:D5", "ds:D6", "ds:D7", "ds:D8", "ds:D9", "ds:D10", "ds:dismantle", "ds:dismantle_quick", "ds:dismantle_quick2", "ds:wcs", "ds:wcs2" -> { }   // the Bedrock scripts have no handler: nothing happens there either
             case "ds:what_is_your_type" -> {
                 if (e instanceof net.minecraft.server.level.ServerPlayer sp) com.jujutsuenhancement.ui.Forms.openTypeQuestion(sp);
             }
@@ -82,6 +80,18 @@ final class ScriptEvents {
             case "ds:standoff" -> DomainClash.standoff(host, eng, c, c.self());
             case "ds:beamclash_seek" -> DomainClash.beamSeek(host, eng, c, c.self());
             case "ds:bezier_shoot" -> Bezier.shoot(host, eng, c, e, args);
+            case "ds:granite_beam", "ds:granite_beam_blue", "ds:granite_beam_green", "ds:granite_beam_purple", "ds:granite_beam_red", "ds:granite_beam_pink",
+                 "ds:granite_beam_blue_spread", "ds:granite_beam_green_spread", "ds:granite_beam_purple_spread", "ds:granite_beam_red_spread",
+                 "ds:granite_beam_pink_spread" -> ProjScripts.graniteBeam(host, e, id);
+            case "ds:counter_projectile" -> CounterProjectile.run(host, e, args);
+            case "ds:bullet_hell" -> BulletHell.run(host, e, args);
+            case "ds:ripple_start" -> Ripple.start(host, e, args, false);
+            case "ds:ripple_start_blanket" -> Ripple.start(host, e, args, true);
+            case "ds:ripple_stop" -> Ripple.stopAll();
+            case "ds:burst_out_proj" -> ProjScripts.burstOut(host, e, args);
+            case "ds:spiral_shoot" -> ProjScripts.spiral(host, e, args);
+            case "ds:move_projectile_target" -> ProjScripts.moveProjectileTarget(e, args);
+            case "ds:bezier_shoot_pincer" -> Bezier.pincer(host, eng, c, e, args);
             case "ds:spawn_middle" -> SpawnMiddle.run(host, eng, c, e, args);
             case "ds:sphere_fill" -> BlockFill.sphere(host, c, e, args);
             case "ds:crater" -> BlockFill.crater(host, c, args);
