@@ -54,7 +54,7 @@ final class ScriptEvents {
             case "ds:regeneration" -> {
                 if (e instanceof net.minecraft.world.entity.LivingEntity le) le.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 20, 6, false, false));
             }
-            case "ds:backward2", "ds:backward5", "ds:leapbackwards", "ds:leapforwardss", "ds:dismantle_small", "sl:knockback", "ds:D1", "ds:D2", "ds:D3", "ds:D4", "ds:D5", "ds:D6", "ds:D7", "ds:D8", "ds:D9", "ds:D10", "ds:dismantle", "ds:dismantle_quick", "ds:dismantle_quick2", "ds:wcs", "ds:wcs2" -> { }   // the Bedrock scripts have no handler: nothing happens there either
+            case "ds:delusional_ab1", "ds:backward2", "ds:backward5", "ds:leapbackwards", "ds:leapforwardss", "ds:dismantle_small", "sl:knockback", "ds:D1", "ds:D2", "ds:D3", "ds:D4", "ds:D5", "ds:D6", "ds:D7", "ds:D8", "ds:D9", "ds:D10", "ds:dismantle", "ds:dismantle_quick", "ds:dismantle_quick2", "ds:wcs", "ds:wcs2" -> { }   // the Bedrock scripts have no handler: nothing happens there either
             case "ds:what_is_your_type" -> {
                 if (e instanceof net.minecraft.server.level.ServerPlayer sp) com.jujutsuenhancement.ui.Forms.openTypeQuestion(sp);
             }
