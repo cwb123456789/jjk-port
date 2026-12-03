@@ -44,6 +44,11 @@ public class BedrockWeaponItem extends BedrockItem implements GeoItem {
         controllers.add(new AnimationController<>(this, "idle", 0, state -> {
             state.setAnimation(RawAnimation.begin().thenLoop(idleAnimation));
             return PlayState.CONTINUE;
+        }).setParticleKeyframeHandler(event -> {
+            // the animation's particle_effects: spawned on the holder at the named locator (locator_sword = the item's bone)
+            var data = event.getKeyframeData();
+            var holder = com.jujutsuenhancement.client.render.HeldWeaponRenderer.holder();
+            if (holder != null) com.jujutsuenhancement.client.bedrock.FxShow.animParticle(data.getEffect(), holder, data.getLocator());
         }));
     }
 

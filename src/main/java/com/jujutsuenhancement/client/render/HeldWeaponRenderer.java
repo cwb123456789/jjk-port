@@ -19,6 +19,20 @@ import software.bernie.geckolib.util.RenderUtils;
  * and the animation of the holder (PlayerAnims) may turn the right one.
  */
 public final class HeldWeaponRenderer extends GeoArmorRenderer<BedrockWeaponItem> {
+    /** the holder being drawn: the particle events of the idle animation (the executioner's sword) spawn their effects on it */
+    private static net.minecraft.world.entity.Entity holder;
+
+    public static net.minecraft.world.entity.Entity holder() {
+        return holder;
+    }
+
+    @Override
+    public void prepForRender(net.minecraft.world.entity.Entity entity, net.minecraft.world.item.ItemStack stack,
+                              net.minecraft.world.entity.EquipmentSlot slot, net.minecraft.client.model.HumanoidModel<?> baseModel) {
+        holder = entity;
+        super.prepForRender(entity, stack, slot, baseModel);
+    }
+
     private GeoBone item;
 
     public HeldWeaponRenderer(String id) {
