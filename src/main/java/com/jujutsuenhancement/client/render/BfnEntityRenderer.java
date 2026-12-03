@@ -90,7 +90,13 @@ public final class BfnEntityRenderer extends EntityRenderer<BfnEntity> {
                 ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-a));
             }
             BedrockModel.prepare(ps, e.getYRot());
+            // a hit (or dead) creature is red, like the vanilla ones
+            BedrockModel.overlay = e.hurtTicks() > 0 || e.deathTicks() > 0
+                    ? net.minecraft.client.renderer.texture.OverlayTexture.pack(net.minecraft.client.renderer.texture.OverlayTexture.u(0.0F),
+                            net.minecraft.client.renderer.texture.OverlayTexture.v(true))
+                    : net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
             m.render(ps, buf.getBuffer(rt), bright ? LightTexture.FULL_BRIGHT : light, anim, t[0], 1.0F, 1.0F, 1.0F, 1.0F);
+            BedrockModel.overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
             ps.popPose();
             // the stencil materials depend on the order they are drawn in
             if (immediate && buf instanceof MultiBufferSource.BufferSource bs) bs.endBatch(rt);

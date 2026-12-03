@@ -176,6 +176,9 @@ public final class BedrockModel {
     }
 
     /** {@code anim} (may be null) sampled at {@code time} seconds; {@code alpha} 0..1; {@code fullBright} ignores the world light. */
+    /** overlay of the vertices drawn next (the red of a hit creature); NO_OVERLAY normally */
+    public static int overlay = OverlayTexture.NO_OVERLAY;
+
     public void render(PoseStack ps, VertexConsumer vc, int light, BedrockAnim anim, float time, float r, float g, float b, float alpha) {
         for (int i = 0; i < bones.size(); i++) if (bones.get(i).parent < 0) bone(ps, vc, light, anim, time, i, r, g, b, alpha);
     }
@@ -226,7 +229,7 @@ public final class BedrockModel {
             nv.normalize();
             for (int k = 0; k < 4; k++) {
                 vc.vertex(m, q[k * 5], q[k * 5 + 1], q[k * 5 + 2]).color(r, g, b, a).uv(q[k * 5 + 3], q[k * 5 + 4])
-                        .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nv.x, nv.y, nv.z).endVertex();
+                        .overlayCoords(overlay).uv2(light).normal(nv.x, nv.y, nv.z).endVertex();
             }
         }
         if (turned) ps.popPose();

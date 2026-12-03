@@ -186,6 +186,7 @@ public final class BfnEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
+        if (hurtTicks > 0) hurtTicks--;
         if (deathTicks > 0) {
             // the fall of a dead creature (vanilla death): it topples over for a second, then it is gone in a puff
             deathTicks++;
@@ -728,6 +729,7 @@ public final class BfnEntity extends Entity {
         if (!commandDamage && src.getDirectEntity() instanceof LivingEntity) knockFrom(src.getDirectEntity().position(), 0.4);
         if (ai != null && src.getEntity() != null) ai.onHurt(d, src.getEntity());
         UiDodge.afterHurt(this, amount);
+        if (hp > 0 && isCreature()) level().broadcastEntityEvent(this, (byte) 2);
         if (hp <= 0) die();
         return true;
     }
@@ -763,6 +765,13 @@ public final class BfnEntity extends Entity {
         }
     }
 
+    private int hurtTicks;
+
+    /** ticks left of the red flash of a hit (client) */
+    public int hurtTicks() {
+        return hurtTicks;
+    }
+
     /** the ticks since the creature died (0 while it lives), on both sides: the renderer lays it down */
     private int deathTicks;
 
@@ -777,7 +786,9 @@ public final class BfnEntity extends Entity {
 
     @Override
     public void handleEntityEvent(byte id) {
-        if (id == 3) {
+        if (id == 2) {
+            hurtTicks = 10;
+        } else if (id == 3) {
             deathTicks = 1;
         } else if (id == 60) {
             for (int i = 0; i < 20; i++) {
