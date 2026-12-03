@@ -17,8 +17,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -88,7 +86,7 @@ public final class ModBlocks {
             double x = 8 + b.get(0).getAsDouble(), y = b.get(1).getAsDouble(), z = 8 + b.get(2).getAsDouble();
             VoxelShape shape = Shapes.box(x / 16, y / 16, z / 16, (x + b.get(3).getAsDouble()) / 16, (y + b.get(4).getAsDouble()) / 16,
                     (z + b.get(5).getAsDouble()) / 16);
-            block = new ModelBlock(p.noOcclusion(), shape, dampen);
+            block = new ModelBlock(p.noOcclusion(), shape, dampen, o.get("flammable").getAsBoolean());
         }
         ROWS.put(id, new Row(id, geo, o.get("render").getAsString(), o.get("flammable").getAsBoolean()));
         REGISTERED.put(id, BLOCKS.register(id, () -> block));
@@ -98,12 +96,6 @@ public final class ModBlocks {
     public static final RegistryObject<BlockEntityType<ModelBlockEntity>> MODEL_ENTITY = BLOCK_ENTITIES.register("model_block",
             () -> BlockEntityType.Builder.of(ModelBlockEntity::new, ROWS.values().stream().filter(r -> r.geo() != null)
                     .map(r -> REGISTERED.get(r.id()).get()).toArray(Block[]::new)).build(null));
-
-    /** minecraft:flammable (catch 5, destroy 20) of the plushies */
-    public static void registerFlammable() {
-        FireBlock fire = (FireBlock) Blocks.FIRE;
-        for (Row r : ROWS.values()) if (r.flammable()) fire.setFlammable(REGISTERED.get(r.id()).get(), 5, 20);
-    }
 
     private ModBlocks() {}
 }

@@ -20,7 +20,7 @@ public final class JujutsuEnhancement {
         com.jujutsuenhancement.registry.ModBlocks.BLOCK_ENTITIES.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModItems.ITEMS.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModCreativeTabs.TABS.register(FMLJavaModLoadingContext.get().getModEventBus());
-        FMLJavaModLoadingContext.get().getModEventBus().addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(() -> { com.jujutsuenhancement.net.ModNet.register(); com.jujutsuenhancement.registry.ModBlocks.registerFlammable(); }));
+        FMLJavaModLoadingContext.get().getModEventBus().addListener((net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(com.jujutsuenhancement.net.ModNet::register));
         // optional skin add-on: present when its classes are in the game (as its own jar or merged into this one)
         try {
             Class.forName("com.jujutsuenhancement.skin.SkinAddon").getMethod("init").invoke(null);

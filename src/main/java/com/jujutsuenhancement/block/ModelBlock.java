@@ -22,9 +22,11 @@ public class ModelBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
     private final VoxelShape shape;
     private final int dampen;
+    private final boolean flammable;
 
-    public ModelBlock(Properties properties, VoxelShape shape, int dampen) {
+    public ModelBlock(Properties properties, VoxelShape shape, int dampen, boolean flammable) {
         super(properties);
+        this.flammable = flammable;
         this.shape = shape;
         this.dampen = dampen;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
@@ -59,6 +61,17 @@ public class ModelBlock extends BaseEntityBlock {
     @SuppressWarnings("deprecation")
     public int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return dampen < 0 ? super.getLightBlock(state, level, pos) : dampen;
+    }
+
+    /** minecraft:flammable of the plushies (catch chance 5, destroy chance 20) */
+    @Override
+    public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
+        return flammable ? 20 : 0;
+    }
+
+    @Override
+    public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
+        return flammable ? 5 : 0;
     }
 
     @Override
