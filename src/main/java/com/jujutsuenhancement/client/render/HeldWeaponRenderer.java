@@ -34,6 +34,8 @@ public final class HeldWeaponRenderer extends GeoArmorRenderer<BedrockWeaponItem
     }
 
     private GeoBone item;
+    /** the attachable's material: entity_beam_additive (executioners_sword), entity_emissive_alpha (beru_daggers, mountain_buster), else the armor material */
+    private final int material;
 
     public HeldWeaponRenderer(String id) {
         super(new GeoModel<>() {
@@ -45,6 +47,15 @@ public final class HeldWeaponRenderer extends GeoArmorRenderer<BedrockWeaponItem
             @Override public ResourceLocation getTextureResource(BedrockWeaponItem i) { return texture; }
             @Override public ResourceLocation getAnimationResource(BedrockWeaponItem i) { return animation; }
         });
+        this.material = id.equals("executioners_sword") ? 1 : id.equals("beru_daggers") || id.equals("mountain_buster") ? 2 : 0;
+    }
+
+    @Override
+    public net.minecraft.client.renderer.RenderType getRenderType(BedrockWeaponItem animatable, ResourceLocation texture,
+                                                                  net.minecraft.client.renderer.MultiBufferSource bufferSource, float partialTick) {
+        if (material == 1) return net.minecraft.client.renderer.RenderType.eyes(texture);
+        if (material == 2) return net.minecraft.client.renderer.RenderType.entityTranslucentEmissive(texture);
+        return super.getRenderType(animatable, texture, bufferSource, partialTick);
     }
 
     @Override
