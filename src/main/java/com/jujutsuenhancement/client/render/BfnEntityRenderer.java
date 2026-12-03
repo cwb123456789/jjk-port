@@ -81,6 +81,14 @@ public final class BfnEntityRenderer extends EntityRenderer<BfnEntity> {
             ps.pushPose();
             float sc = e.scale();
             if (sc != 1.0F) ps.scale(sc, sc, sc);
+            if (e.deathTicks() > 0) {
+                // vanilla death: the creature falls sideways over a second (rotation about the axis along its body)
+                float f = (float) Math.sqrt(Math.min(1.0F, (e.deathTicks() + partialTick - 1.0F) / 20.0F * 1.6F));
+                float a = 180.0F - e.getYRot();
+                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(a));
+                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(f * 90.0F));
+                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-a));
+            }
             BedrockModel.prepare(ps, e.getYRot());
             m.render(ps, buf.getBuffer(rt), bright ? LightTexture.FULL_BRIGHT : light, anim, t[0], 1.0F, 1.0F, 1.0F, 1.0F);
             ps.popPose();

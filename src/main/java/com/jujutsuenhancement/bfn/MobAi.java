@@ -32,6 +32,8 @@ final class MobAi {
     private int lostSight;
     private float lookYaw = Float.NaN;
     private int lookTicks;
+    /** the vertical velocity wanted (blocks per tick) by a flying charge, NaN when gravity decides */
+    private double wantY = Double.NaN;
 
     MobAi(BfnEntity e) {
         this.e = e;
@@ -43,6 +45,7 @@ final class MobAi {
                 || BedrockEntities.component(e, d, "minecraft:behavior.nearest_attackable_target") != null
                 || BedrockEntities.component(e, d, "minecraft:behavior.random_stroll") != null
                 || BedrockEntities.component(e, d, "minecraft:behavior.hurt_by_target") != null
+                || BedrockEntities.component(e, d, "minecraft:behavior.charge_attack") != null
                 || BedrockEntities.component(e, d, "minecraft:behavior.look_at_player") != null;
     }
 
@@ -52,6 +55,10 @@ final class MobAi {
 
     private static double num(JsonObject o, String k, double dflt) {
         return o != null && o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsDouble() : dflt;
+    }
+
+    double wantY() {
+        return wantY;
     }
 
     Entity target() {
@@ -135,6 +142,7 @@ final class MobAi {
     /** one tick of behaviour; returns the horizontal velocity wanted (blocks per tick), zero when idle */
     Vec3 step(JsonObject d, double speedMod) {
         if (attackCd > 0) attackCd--;
+        wantY = Double.NaN;
         JsonObject mv = obj(BedrockEntities.component(e, d, "minecraft:movement"));
         double speed = num(mv, "value", 0.25) * speedMod;
         JsonObject nat = obj(BedrockEntities.component(e, d, "minecraft:behavior.nearest_attackable_target"));
@@ -162,11 +170,64 @@ final class MobAi {
             } else {
                 lostSight = 0;
             }
+            JsonObject leap = obj(BedrockEntities.component(e, d, "minecraft:behavior.leap_at_target"));
+            if (leap != null) leapAt(leap, t);
             if (melee != null) return chase(d, melee, t, speed);
+            JsonObject charge = obj(BedrockEntities.component(e, d, "minecraft:behavior.charge_attack"));
+            if (charge != null) return charge(d, charge, t, speed);
             return face(t);
         }
         target = null;
         return idleStep(d, speed);
+    }
+
+    /**
+     * minecraft:behavior.leap_at_target: when the target is two to four blocks away a mob that stands on the ground (or in the air when
+     * must_be_on_ground is false) jumps at it, now and then (one tick in five): the push is 0.4 blocks per tick towards the target and
+     * a rise of {@code yd} blocks.
+     */
+    private void leapAt(JsonObject leap, Entity t) {
+        boolean ground = !leap.has("must_be_on_ground") || leap.get("must_be_on_ground").getAsBoolean();
+        if (ground && !e.onGround()) return;
+        double dx = t.getX() - e.getX(), dz = t.getZ() - e.getZ(), dy = t.getY() - e.getY();
+        double dist = dx * dx + dz * dz + dy * dy;
+        if (dist < 4.0 || dist > 16.0 || ThreadLocalRandom.current().nextInt(5) != 0) return;
+        double horiz = Math.sqrt(dx * dx + dz * dz);
+        if (horiz < 1.0E-4) return;
+        double yd = num(leap, "yd", 0.0);
+        double vy = 0.42 * Math.sqrt(Math.max(0.0, yd) / 1.252);   // the take-off speed that rises yd blocks under the gravity of the entity
+        Vec3 m = e.getDeltaMovement();
+        e.setDeltaMovement(m.x + dx / horiz * 0.4, Math.max(m.y, vy), m.z + dz / horiz * 0.4);
+        e.hasImpulse = true;
+    }
+
+    /**
+     * minecraft:behavior.charge_attack: the mob runs (or flies, when it has no gravity) straight at its target and hurts it on contact.
+     * A flier is limited to half a block per tick.
+     */
+    private Vec3 charge(JsonObject d, JsonObject charge, Entity t, double speed) {
+        double sm = num(charge, "speed_multiplier", 1);
+        Vec3 to = new Vec3(t.getX() - e.getX(), (t.getY() + t.getBbHeight() * 0.5) - (e.getY() + e.getBbHeight() * 0.5), t.getZ() - e.getZ());
+        double len = to.length();
+        turn(yawTo(to.x, to.z));
+        if (e.getBoundingBox().inflate(0.3).intersects(t.getBoundingBox())) {
+            if (attackCd <= 0) {
+                attackCd = 20;
+                attack(d, t);
+            }
+            if (e.isNoGravity()) wantY = 0;
+            return Vec3.ZERO;
+        }
+        if (len < 1.0E-4) return Vec3.ZERO;
+        double s = speed * sm;
+        if (e.isNoGravity()) {
+            s = Math.min(s, 0.5);
+            wantY = to.y / len * s;
+        }
+        double h = Math.sqrt(to.x * to.x + to.z * to.z);
+        if (h < 1.0E-4) return Vec3.ZERO;
+        double hs = e.isNoGravity() ? s * h / len : s;
+        return new Vec3(to.x / h * hs, 0, to.z / h * hs);
     }
 
     private Vec3 face(Entity t) {

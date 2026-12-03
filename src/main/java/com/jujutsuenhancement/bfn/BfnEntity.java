@@ -186,6 +186,19 @@ public final class BfnEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
+        if (deathTicks > 0) {
+            // the fall of a dead creature (vanilla death): it topples over for a second, then it is gone in a puff
+            deathTicks++;
+            if (!level().isClientSide) {
+                if (deathTicks >= 21) {
+                    level().broadcastEntityEvent(this, (byte) 60);
+                    discard();
+                } else {
+                    physics();
+                }
+            }
+            return;
+        }
         if (level().isClientSide) return;
         JsonObject d = def();
         if (d == null) {
@@ -429,6 +442,7 @@ public final class BfnEntity extends Entity {
         }
         if (onGround() && vy < 0) vy = 0;
         if (ai0 && onGround() && horizontalCollision && want.lengthSqr() > 1.0E-6 && amp("levitation") < 0) vy = 0.42;
+        if (ai0 && noGrav && !Double.isNaN(ai.wantY())) vy = ai.wantY();   // a flying charge
         setDeltaMovement(want.x + ex, vy, want.z + ez);
         move(MoverType.SELF, getDeltaMovement());
         lastWant = want;
@@ -689,7 +703,7 @@ public final class BfnEntity extends Entity {
 
     @Override
     public boolean hurt(DamageSource src, float amount) {
-        if (level().isClientSide || isRemoved()) return false;
+        if (level().isClientSide || isRemoved() || deathTicks > 0) return false;
         JsonObject d = def();
         if (d == null) return false;
         if (UiDodge.beforeHurt(this, amount)) return false;
@@ -735,7 +749,44 @@ public final class BfnEntity extends Entity {
         JsonElement od = d == null ? null : BedrockEntities.component(this, d, "minecraft:on_death");
         if (od != null && od.isJsonObject() && od.getAsJsonObject().has("event")) BedrockEntities.fire(this, od.getAsJsonObject().get("event").getAsString(), null);
         // the on_death event may have started a transformation or a despawn; the entity is gone unless an event kept it
-        if (!isRemoved()) discard();
+        if (isRemoved()) return;
+        if (level().isClientSide || deathTicks > 0) return;
+        // an event that makes the creature vanish or turn into something else leaves no body to lay down
+        boolean vanishes = d == null || BedrockEntities.component(this, d, "minecraft:instant_despawn") != null
+                || BedrockEntities.component(this, d, "minecraft:transformation") != null;
+        if (isCreature() && !isNoGravity() && !vanishes) {
+            deathTicks = 1;
+            setDeltaMovement(getDeltaMovement().multiply(0.3, 1, 0.3));
+            level().broadcastEntityEvent(this, (byte) 3);
+        } else {
+            discard();
+        }
+    }
+
+    /** the ticks since the creature died (0 while it lives), on both sides: the renderer lays it down */
+    private int deathTicks;
+
+    public int deathTicks() {
+        return deathTicks;
+    }
+
+    @Override
+    public boolean isAlive() {
+        return !isRemoved() && deathTicks == 0;
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == 3) {
+            deathTicks = 1;
+        } else if (id == 60) {
+            for (int i = 0; i < 20; i++) {
+                level().addParticle(net.minecraft.core.particles.ParticleTypes.POOF, getRandomX(1.0), getRandomY(), getRandomZ(1.0),
+                        random.nextGaussian() * 0.02, random.nextGaussian() * 0.02, random.nextGaussian() * 0.02);
+            }
+        } else {
+            super.handleEntityEvent(id);
+        }
     }
 
     @Override
