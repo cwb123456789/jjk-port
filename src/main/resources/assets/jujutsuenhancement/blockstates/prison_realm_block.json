@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/prison_realm_block"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/prison_realm_block"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/prison_realm_block"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/prison_realm_block"
+  }
+ }
+}

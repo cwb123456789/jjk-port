@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/magroic_plushie"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/magroic_plushie"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/magroic_plushie"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/magroic_plushie"
+  }
+ }
+}

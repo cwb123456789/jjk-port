@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/chosso_plushie"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/chosso_plushie"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/chosso_plushie"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/chosso_plushie"
+  }
+ }
+}

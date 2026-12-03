@@ -204,7 +204,8 @@ public final class McHost implements Host {
         BlockPos p = new BlockPos(x, y, z);
         if (!lv.hasChunkAt(p) || lv.isOutsideBuildHeight(p)) return "air";
         ResourceLocation k = ForgeRegistries.BLOCKS.getKey(lv.getBlockState(p).getBlock());
-        return k == null ? "air" : k.getPath();
+        if (k == null) return "air";
+        return k.getNamespace().equals(com.jujutsuenhancement.JujutsuEnhancement.MODID) ? "ds:" + k.getPath() : k.getPath();
     }
 
     @Override
@@ -214,6 +215,13 @@ public final class McHost implements Host {
     }
 
     // ---------------------------------------------------------------------------------------------------------------- commands
+
+    /** the Bedrock name of a block: ds:<name> for the mod's blocks, the bare name for the vanilla ones */
+    private static String idOf(BlockState st) {
+        ResourceLocation k = ForgeRegistries.BLOCKS.getKey(st.getBlock());
+        if (k == null) return "air";
+        return k.getNamespace().equals(com.jujutsuenhancement.JujutsuEnhancement.MODID) ? "ds:" + k.getPath() : k.getPath();
+    }
 
     private static String bare(String s) {
         return s.startsWith("minecraft:") ? s.substring(10) : s;
@@ -679,7 +687,9 @@ public final class McHost implements Host {
         String n = bare(id);
         int br = n.indexOf('[');
         if (br >= 0) n = n.substring(0, br);
-        Block b = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("minecraft", n));
+        Block b = n.startsWith("ds:")
+                ? ForgeRegistries.BLOCKS.getValue(new ResourceLocation(com.jujutsuenhancement.JujutsuEnhancement.MODID, n.substring(3)))
+                : ForgeRegistries.BLOCKS.getValue(new ResourceLocation("minecraft", n));
         if (b == null || (b == net.minecraft.world.level.block.Blocks.AIR && !n.equals("air"))) return null;
         return b.defaultBlockState();
     }
@@ -993,7 +1003,7 @@ public final class McHost implements Host {
             mp.set(cx + x, cy + y, cz + z);
             if (!lv.hasChunkAt(mp) || lv.isOutsideBuildHeight(mp)) continue;
             BlockState cur = lv.getBlockState(mp);
-            if (replace != null && !(replace.equals("air") ? cur.isAir() : bare(String.valueOf(ForgeRegistries.BLOCKS.getKey(cur.getBlock()))).equals(replace))) continue;
+            if (replace != null && !(replace.equals("air") ? cur.isAir() : idOf(cur).equals(replace))) continue;
             BlockPos fixed = mp.immutable();
             String key = c.dim() + ":" + fixed.asLong();
             if (temps.containsKey(key)) continue;

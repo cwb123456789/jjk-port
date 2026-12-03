@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/clark_plushie"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/clark_plushie"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/clark_plushie"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/clark_plushie"
+  }
+ }
+}

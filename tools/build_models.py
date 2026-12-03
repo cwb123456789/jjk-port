@@ -131,4 +131,5 @@ def main():
     print(n, 'textures; missing:', miss)
 
 
-main()
+if __name__ == '__main__':
+    main()

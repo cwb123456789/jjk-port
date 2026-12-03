@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/nanami_plushie"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/nanami_plushie"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/nanami_plushie"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/nanami_plushie"
+  }
+ }
+}

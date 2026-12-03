@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/tobi_plushie"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/tobi_plushie"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/tobi_plushie"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/tobi_plushie"
+  }
+ }
+}

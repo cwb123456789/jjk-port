@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/deathpainting_block"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/deathpainting_block"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/deathpainting_block"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/deathpainting_block"
+  }
+ }
+}

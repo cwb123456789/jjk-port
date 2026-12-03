@@ -28,6 +28,7 @@ public final class ModCreativeTabs {
 
     public static final RegistryObject<CreativeModeTab> EQUIPMENT = tab("equipment", () -> new ItemStack(ModItems.LIMITLESS_TECHNIQUE.get()));
     public static final RegistryObject<CreativeModeTab> ITEMS = tab("items", () -> new ItemStack(ModItems.UNOBTANIUM_INGOT.get()));
+    public static final RegistryObject<CreativeModeTab> CONSTRUCTION = tab("construction", () -> new ItemStack(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation(JujutsuEnhancement.MODID, "gojo_plushie"))));
     public static final RegistryObject<CreativeModeTab> NATURE = tab("nature", () -> new ItemStack(ModItems.FLYHEAD_SPAWN_EGG.get()));
 
     private ModCreativeTabs() {}

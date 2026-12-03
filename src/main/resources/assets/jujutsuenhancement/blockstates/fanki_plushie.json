@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/fanki_plushie"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/fanki_plushie"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/fanki_plushie"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/fanki_plushie"
+  }
+ }
+}

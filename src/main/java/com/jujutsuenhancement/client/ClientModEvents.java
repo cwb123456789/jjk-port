@@ -96,6 +96,7 @@ public final class ClientModEvents {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // The purple is drawn entirely by particles; without any registered renderer the
         // client crashes the moment the entity enters view.
+        event.registerBlockEntityRenderer(com.jujutsuenhancement.registry.ModBlocks.MODEL_ENTITY.get(), com.jujutsuenhancement.client.render.ModelBlockRenderer::new);
         event.registerEntityRenderer(ModEntities.HOLLOW_PURPLE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.DOMAIN_CLASH.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.BEDROCK_FX.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

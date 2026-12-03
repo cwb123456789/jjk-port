@@ -181,6 +181,17 @@ public final class ModItems {
         }
     }
 
+    // ---- the blocks of the add-on (see ModBlocks) and their items; the crowbar digs the crates faster
+    static {
+        reg("crowbar", com.jujutsuenhancement.item.CrowbarItem::new);
+        for (var e : ModBlocks.REGISTERED.entrySet()) {
+            var row = ModBlocks.ROWS.get(e.getKey());
+            var block = e.getValue();
+            if (row.geo() != null) reg(e.getKey(), () -> new com.jujutsuenhancement.item.ModelBlockItem(block.get(), new Item.Properties()));
+            else reg(e.getKey(), () -> new com.jujutsuenhancement.item.BedrockBlockItem(block.get(), new Item.Properties()));
+        }
+    }
+
     // ---- the remaining technique / skill / utility items of the behaviour pack (bedrock/items_generic.json): plain items whose use is
     // handled by the Bedrock functions (itemUse:<id> tag); the ones above stay as they are.
     static {
@@ -206,7 +217,7 @@ public final class ModItems {
     // ---- layout cells of the creative tabs (not listed in TAB, see CreativeLayout)
     /** the groups of the add-on's creative menu, in the order of their rows */
     public static final String[] ROW_GROUPS = {"cursed_techniques", "relics", "cursed_tools", "combat_styles", "creative_items", "outfit",
-            "other", "cursed_seals", "secret_quest", "ability_items", "spawn_eggs"};
+            "other", "cursed_seals", "secret_quest", "ability_items", "spawn_eggs", "plushies"};
     public static final java.util.Map<String, RegistryObject<Item>> ROW_HEADERS = new java.util.LinkedHashMap<>();
     public static final RegistryObject<Item> BLANK = ITEMS.register("blank", () -> new com.jujutsuenhancement.item.RowMarkItem(true));
     static {

@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/maki_plushie"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/maki_plushie"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/maki_plushie"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/maki_plushie"
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/neuro_plushie"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/neuro_plushie"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/neuro_plushie"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/neuro_plushie"
+  }
+ }
+}

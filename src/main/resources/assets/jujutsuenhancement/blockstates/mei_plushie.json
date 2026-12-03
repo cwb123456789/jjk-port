@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/mei_plushie"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/mei_plushie"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/mei_plushie"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/mei_plushie"
+  }
+ }
+}

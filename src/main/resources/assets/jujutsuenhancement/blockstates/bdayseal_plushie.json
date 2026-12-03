@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "jujutsuenhancement:block/bdayseal_plushie"
+  },
+  "facing=south": {
+   "model": "jujutsuenhancement:block/bdayseal_plushie"
+  },
+  "facing=east": {
+   "model": "jujutsuenhancement:block/bdayseal_plushie"
+  },
+  "facing=west": {
+   "model": "jujutsuenhancement:block/bdayseal_plushie"
+  }
+ }
+}

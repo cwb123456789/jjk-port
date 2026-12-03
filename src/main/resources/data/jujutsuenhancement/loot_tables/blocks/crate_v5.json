@@ -1,0 +1,210 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:katana",
+     "weight": 22
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:hand_sword",
+     "weight": 22
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:nyoi_staff",
+     "weight": 22
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:slaughter_demon",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:black_blade",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:calamity_claws",
+     "weight": 6
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:playful_cloud",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:cursed_eye",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:undying_crystal",
+     "weight": 14
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:rough_crystal",
+     "weight": 14
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:blitz_crystal",
+     "weight": 14
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:cursed_crystal",
+     "weight": 14
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:inverted_spear",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:soul_sword",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:kamutoke",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:grade1_seal",
+     "weight": 16
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:special_grade_seal",
+     "weight": 6
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:cursed_object_v3",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:cursed_object_v4",
+     "weight": 8
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:sorcerers_outfit",
+     "weight": 6
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:yuji_fit",
+     "weight": 5
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:gamblers_hoodie",
+     "weight": 5
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:gamblers_legs",
+     "weight": 5
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:kusakabe_cloak",
+     "weight": 5
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:kusakabe_fit",
+     "weight": 5
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:jogo_fit",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:judge_fit",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:kashimo_fit",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:mahito_fit",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:student_gojo_fit",
+     "weight": 5
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:sukuna_robes",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:sukuna_torso",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:kings_cloak",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:gojo_torso",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:gojo_cloak",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:kenjaku_fit",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:yuta_fit",
+     "weight": 1
+    }
+   ]
+  }
+ ]
+}

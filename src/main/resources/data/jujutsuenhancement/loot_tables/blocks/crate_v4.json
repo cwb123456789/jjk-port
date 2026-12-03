@@ -1,0 +1,470 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:iron_nugget",
+     "weight": 58,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 8,
+        "max": 20
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:coal",
+     "weight": 10,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 6
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:gold_nugget",
+     "weight": 20,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 8,
+        "max": 18
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:oak_log",
+     "weight": 20,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 9
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stone",
+     "weight": 20,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:diamond",
+     "weight": 10,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:emerald",
+     "weight": 20,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:enchanted_golden_apple",
+     "weight": 6,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:totem_of_undying",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:coal",
+     "weight": 25,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:oak_log",
+     "weight": 12,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stone",
+     "weight": 12,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:katana",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:hand_sword",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:nyoi_staff",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:crowbar",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:slaughter_demon",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:black_blade",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:calamity_claws",
+     "weight": 6
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:playful_cloud",
+     "weight": 6
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:cursed_eye",
+     "weight": 6
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:undying_crystal",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:rough_crystal",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:blitz_crystal",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:cursed_crystal",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:grade2_seal",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:grade1_seal",
+     "weight": 10
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:special_grade_seal",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:cursed_object_v2",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:cursed_object_v3",
+     "weight": 8
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:cursed_object_v4",
+     "weight": 6
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:coal",
+     "weight": 20,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:oak_log",
+     "weight": 15,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stone",
+     "weight": 15,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:sorcerers_outfit",
+     "weight": 5
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:yuji_fit",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:gamblers_hoodie",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:gamblers_legs",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:kusakabe_cloak",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:kusakabe_fit",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:jogo_fit",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:judge_fit",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:kashimo_fit",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:mahito_fit",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:ryu_fit",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:ryu_fit_legs",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:uro_fit",
+     "weight": 3
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:gojo_cloak",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:gojo_torso",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:student_gojo_fit",
+     "weight": 4
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:kenjaku_fit",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "jujutsuenhancement:yuta_fit",
+     "weight": 1
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:coal",
+     "weight": 45,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:oak_log",
+     "weight": 20,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stone",
+     "weight": 20,
+     "functions": [
+      {
+       "function": "minecraft:set_count",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 4
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

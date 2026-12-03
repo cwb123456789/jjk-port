@@ -28,6 +28,7 @@ public final class CreativeLayout {
     static {
         GROUPS.put("equipment", List.of("cursed_techniques", "relics", "cursed_tools", "combat_styles", "creative_items", "outfit", "other"));
         GROUPS.put("items", List.of("cursed_seals", "secret_quest", "other"));
+        GROUPS.put("construction", List.of("plushies", "other"));
         GROUPS.put("nature", List.of("ability_items", "spawn_eggs"));
     }
 
