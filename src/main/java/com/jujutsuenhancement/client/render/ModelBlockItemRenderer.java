@@ -19,6 +19,9 @@ public final class ModelBlockItemRenderer extends BlockEntityWithoutLevelRendere
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
         String id = ForgeRegistries.ITEMS.getKey(stack.getItem()).getPath();
-        ModelBlockDraw.draw(id, 0.0F, ps, buf, light);
+        // the inventory view looks at the north and east faces of the block (display rotation 30 / 225): the front is turned to
+        // that corner, everywhere else the front is the block's north side, like a vanilla block model
+        float yaw = ctx == ItemDisplayContext.GUI ? 225.0F : 180.0F;
+        ModelBlockDraw.draw(id, yaw, ps, buf, light);
     }
 }

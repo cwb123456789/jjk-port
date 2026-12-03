@@ -14,6 +14,7 @@ final class ScriptEvents {
     static boolean run(McHost host, Engine eng, Ctx c, String id, List<String> args) {
         if (c.self() == null || !(c.self().handle() instanceof Entity e)) return true;
         switch (id) {
+            case "ds:prison_realm_check" -> PrisonIsolation.check(e.getServer());
             case "ds:knockback" -> knock(e, view(e), num(args, 0), num(args, 1));
             case "ds:dashEast" -> {
                 Vec3 v = view(e);
