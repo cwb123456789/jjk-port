@@ -17,7 +17,13 @@ final class SkinNet {
     static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation("jujutsuenhancement", "skin"),
             () -> VERSION, v -> true, v -> true);
 
-    record Open(boolean replayAfter, int[] others) {}
+    record Open(boolean replayAfter, int[] others, boolean outfit) {}
+
+    /** C2S: wear (or, with an empty id, take off) a piece of outfit in the slot 0 head, 1 chest, 2 legs */
+    record SetOutfit(int slot, String id) {}
+
+    /** S2C: the outfit of an entity (ids of head, chest, legs; "" for none) and whether its model already comes with clothes */
+    record SyncOutfit(int entityId, String[] pieces, boolean clothed) {}
 
     record Done() {}
 
@@ -28,16 +34,31 @@ final class SkinNet {
         CHANNEL.registerMessage(id++, Open.class, (m, b) -> {
             b.writeBoolean(m.replayAfter());
             b.writeVarIntArray(m.others());
-        }, b -> new Open(b.readBoolean(), b.readVarIntArray()), SkinNet::onOpen);
+            b.writeBoolean(m.outfit());
+        }, b -> new Open(b.readBoolean(), b.readVarIntArray(), b.readBoolean()), SkinNet::onOpen);
+        CHANNEL.registerMessage(id++, SetOutfit.class, (m, b) -> {
+            b.writeVarInt(m.slot());
+            b.writeUtf(m.id());
+        }, b -> new SetOutfit(b.readVarInt(), b.readUtf()), OutfitServer::onSet);
+        CHANNEL.registerMessage(id++, SyncOutfit.class, (m, b) -> {
+            b.writeVarInt(m.entityId());
+            for (int i = 0; i < 3; i++) b.writeUtf(m.pieces()[i]);
+            b.writeBoolean(m.clothed());
+        }, b -> new SyncOutfit(b.readVarInt(), new String[] {b.readUtf(), b.readUtf(), b.readUtf()}, b.readBoolean()), SkinNet::onSync);
         CHANNEL.registerMessage(id++, Done.class, (m, b) -> {}, b -> new Done(), SkinNet::onDone);
     }
 
-    static void open(ServerPlayer p, boolean replayAfter, int[] others) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Open(replayAfter, others));
+    static void open(ServerPlayer p, boolean replayAfter, int[] others, boolean outfit) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Open(replayAfter, others, outfit));
+    }
+
+    private static void onSync(SyncOutfit m, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> OutfitClient.set(m.entityId(), m.pieces(), m.clothed())));
+        ctx.get().setPacketHandled(true);
     }
 
     private static void onOpen(Open m, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> SkinClient.openScreen(m.replayAfter(), m.others())));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> m.outfit() ? OutfitClient.openScreen(m.replayAfter()) : SkinClient.openScreen(m.replayAfter(), m.others())));
         ctx.get().setPacketHandled(true);
     }
 

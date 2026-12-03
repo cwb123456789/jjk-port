@@ -14,8 +14,10 @@ public final class SkinAddon {
     public static void init() {
         SkinNet.register();
         MinecraftForge.EVENT_BUS.register(SkinCommands.class);
+        MinecraftForge.EVENT_BUS.register(OutfitServer.class);
         if (FMLEnvironment.dist.isClient()) {
             SkinClient.init();
+            OutfitClient.init();
         }
         LogUtils.getLogger().info("[JujutsuEnhancement skin add-on] ready");
     }

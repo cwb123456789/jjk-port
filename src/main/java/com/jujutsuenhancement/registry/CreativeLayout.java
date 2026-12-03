@@ -61,6 +61,16 @@ public final class CreativeLayout {
         return new Place("equipment", "other", 0);
     }
 
+    /** the ids of the outfit pieces of one part (0 helmets, 1 chestplates, 2 leggings), in the order of the creative tab */
+    public static List<String> outfit(int part) {
+        List<String> out = new ArrayList<>();
+        for (RegistryObject<? extends Item> o : ModItems.TAB) {
+            Place p = placeOf(o.getId().getPath());
+            if (p.group().equals("outfit") && p.sub() == part) out.add(o.getId().getPath());
+        }
+        return out;
+    }
+
     /** true when the category has anything to show */
     public static boolean has(String category) {
         for (RegistryObject<? extends Item> o : ModItems.TAB) if (placeOf(o.getId().getPath()).category().equals(category)) return true;

@@ -114,6 +114,13 @@ final class SkinClient {
         else mc.setScreen(new PackSelectScreen(all));
     }
 
+    /** the outfit screen replaces the skin screen: the CG restarts when it is closed, nobody else has a screen to go through */
+    static void beginWait(boolean replayAfter) {
+        waitingScreen = replayAfter;
+        waitTicks = 0;
+        pendingOthers.clear();
+    }
+
     static void openFrom(SkinBridge b) {
         Minecraft mc = Minecraft.getInstance();
         lastBridge = b;
