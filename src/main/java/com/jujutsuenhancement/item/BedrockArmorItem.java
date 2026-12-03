@@ -95,6 +95,11 @@ public class BedrockArmorItem extends ArmorItem implements GeoItem {
         controllers.add(new AnimationController<>(this, "idle", 0, state -> {
             state.setAnimation(RawAnimation.begin().thenLoop(idleAnimation));
             return PlayState.CONTINUE;
+        }).setParticleKeyframeHandler(event -> {
+            // the animation's particle_effects (the amberbeast armour's lightning): spawned on the wearer at the named locator
+            var data = event.getKeyframeData();
+            var wearer = com.jujutsuenhancement.client.render.BedrockArmorRenderer.wearer();
+            if (wearer != null) com.jujutsuenhancement.client.bedrock.FxShow.animParticle(data.getEffect(), wearer, data.getLocator());
         }));
     }
 

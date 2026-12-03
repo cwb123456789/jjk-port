@@ -16,15 +16,42 @@ import software.bernie.geckolib.util.RenderUtils;
  * whose model is a whole outfit with body and arms, so every bone is shown and not only the ones of the slot.
  */
 public final class BedrockArmorRenderer extends GeoArmorRenderer<BedrockArmorItem> {
-    private final BedrockArmorModel armorModel;
+    /** the wearer being drawn: the particle events of the idle animation spawn their effects on it */
+    private static net.minecraft.world.entity.Entity wearer;
 
-    public BedrockArmorRenderer(String id) {
-        this(new BedrockArmorModel(id));
+    public static net.minecraft.world.entity.Entity wearer() {
+        return wearer;
     }
 
-    private BedrockArmorRenderer(BedrockArmorModel model) {
+    private final BedrockArmorModel armorModel;
+    /** the attachable's material: entity_beam_additive (amberbeast*) or entity_alphablend (yuji_hoodie); the rest is the plain armor material */
+    private final boolean additive;
+    private final boolean blend;
+
+    public BedrockArmorRenderer(String id) {
+        this(new BedrockArmorModel(id), id);
+    }
+
+    private BedrockArmorRenderer(BedrockArmorModel model, String id) {
         super(model);
         this.armorModel = model;
+        this.additive = id.startsWith("amberbeast");
+        this.blend = id.equals("yuji_hoodie");
+    }
+
+    @Override
+    public void prepForRender(net.minecraft.world.entity.Entity entity, net.minecraft.world.item.ItemStack stack, EquipmentSlot slot,
+                              HumanoidModel<?> baseModel) {
+        wearer = entity;
+        super.prepForRender(entity, stack, slot, baseModel);
+    }
+
+    @Override
+    public net.minecraft.client.renderer.RenderType getRenderType(BedrockArmorItem animatable, net.minecraft.resources.ResourceLocation texture,
+                                                                  net.minecraft.client.renderer.MultiBufferSource bufferSource, float partialTick) {
+        if (additive) return net.minecraft.client.renderer.RenderType.eyes(texture);
+        if (blend) return net.minecraft.client.renderer.RenderType.entityTranslucent(texture);
+        return super.getRenderType(animatable, texture, bufferSource, partialTick);
     }
 
     private void record(String name, GeoBone bone) {
