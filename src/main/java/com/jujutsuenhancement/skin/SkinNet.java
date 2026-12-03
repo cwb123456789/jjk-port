@@ -58,7 +58,10 @@ final class SkinNet {
     }
 
     private static void onOpen(Open m, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> m.outfit() ? OutfitClient.openScreen(m.replayAfter()) : SkinClient.openScreen(m.replayAfter(), m.others())));
+        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+            if (m.outfit()) OutfitClient.openScreen(m.replayAfter());
+            else SkinClient.openScreen(m.replayAfter(), m.others());
+        }));
         ctx.get().setPacketHandled(true);
     }
 
