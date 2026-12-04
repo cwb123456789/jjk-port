@@ -46,6 +46,15 @@ public final class BedrockArmorRenderer extends GeoArmorRenderer<BedrockArmorIte
         super.prepForRender(entity, stack, slot, baseModel);
     }
 
+    /** a body that replaces the player's model (body_transformation: Heian Sukuna, the transfigured bodies) comes with its own clothes: no armour over it */
+    @Override
+    public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack poseStack, com.mojang.blaze3d.vertex.VertexConsumer buffer, int packedLight,
+                               int packedOverlay, float red, float green, float blue, float alpha) {
+        if (wearer instanceof net.minecraft.client.player.AbstractClientPlayer p
+                && PlayerExtras.prop(p.getId(), "body_transformation") != 0) return;
+        super.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    }
+
     @Override
     public net.minecraft.client.renderer.RenderType getRenderType(BedrockArmorItem animatable, net.minecraft.resources.ResourceLocation texture,
                                                                   net.minecraft.client.renderer.MultiBufferSource bufferSource, float partialTick) {
