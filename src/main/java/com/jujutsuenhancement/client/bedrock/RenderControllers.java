@@ -47,6 +47,15 @@ public final class RenderControllers {
 
     /** The layers the entity shows now: one per render controller of its client entity. */
     public static List<Layer> layers(BfnEntity e, EntityDefs.Def d, List<String> controllers) {
+        return layers(e::prop, d, controllers);
+    }
+
+    /** the same for any bearer of properties (a player: see PlayerExtras); a controller the pack does not define is skipped when {@code skipUnknown} */
+    public static List<Layer> layers(java.util.function.ToDoubleFunction<String> props, EntityDefs.Def d, List<String> controllers) {
+        return layers(props, d, controllers, false);
+    }
+
+    public static List<Layer> layers(java.util.function.ToDoubleFunction<String> props, EntityDefs.Def d, List<String> controllers, boolean skipUnknown) {
         List<Layer> out = new ArrayList<>();
         if (controllers.isEmpty()) controllers = List.of("controller.render.default");
         for (String name : controllers) {
@@ -54,11 +63,12 @@ public final class RenderControllers {
             if (name.equals("controller.render.sukuna_markings") || name.equals("controller.render.sukuna_markings2")) continue;
             JsonObject rc = all().has(name) ? all().getAsJsonObject(name) : null;
             if (rc == null) {
+                if (skipUnknown) continue;
                 String geo = d.geomap().getOrDefault("default", d.geos().isEmpty() ? null : d.geos().get(0));
                 out.add(new Layer(geo, d.tex().get("default"), d.mat().getOrDefault("default", "entity"), false));
                 continue;
             }
-            Eval ev = new Eval(e, rc.has("arrays") ? rc.getAsJsonObject("arrays") : new JsonObject());
+            Eval ev = new Eval(props, rc.has("arrays") ? rc.getAsJsonObject("arrays") : new JsonObject());
             String geoRef = rc.has("geometry") ? ev.ref(rc.get("geometry").getAsString()) : "geometry.default";
             String texRef = null;
             if (rc.has("textures") && rc.get("textures").isJsonArray() && rc.getAsJsonArray("textures").size() > 0) texRef = ev.ref(rc.getAsJsonArray("textures").get(0).getAsString());
@@ -85,13 +95,13 @@ public final class RenderControllers {
 
     /** a small interpreter for the expressions of render controllers: numbers, query.property, arrays, ternaries, comparisons */
     private static final class Eval {
-        private final BfnEntity entity;
+        private final java.util.function.ToDoubleFunction<String> props;
         private final JsonObject arrays;
         private String s;
         private int p;
 
-        Eval(BfnEntity entity, JsonObject arrays) {
-            this.entity = entity;
+        Eval(java.util.function.ToDoubleFunction<String> props, JsonObject arrays) {
+            this.props = props;
             this.arrays = arrays;
         }
 
@@ -230,7 +240,7 @@ public final class RenderControllers {
                 String name = s.substring(p, e);
                 p = e + 1;
                 eat(")");
-                return entity.prop(name);
+                return props.applyAsDouble(name);
             }
             if (id.startsWith("array.")) {
                 eat("[");

@@ -204,6 +204,80 @@ public final class BedrockModel {
         ps.popPose();
     }
 
+    // ------------------------------------------------------------------------------------------------------------ on a player
+
+    /**
+     * Draws the geometry in the model space of the vanilla player (pixels / 16, y down, forward = -z): a Bedrock point (x, y, z) is at
+     * (x, 24 - y, z), the bone angles are applied there as they are (the numbers of the vanilla parts and of Bedrock's player skeleton are the same).
+     * {@code frames} gives, for the bones that belong to the player's skeleton (head, body, arms, legs), the frame {Matrix4f, Matrix3f} of the animated vanilla
+     * part in the coordinates of the model at rest; those bones do not sample {@code anim} again (it is in the part already). The stack is the
+     * layer's (the model space).
+     */
+    public void renderPlayer(PoseStack ps, VertexConsumer vc, int light, BedrockAnim anim, float time, java.util.function.Function<String, Object[]> frames,
+                             float r, float g, float b, float alpha) {
+        for (int i = 0; i < bones.size(); i++) if (bones.get(i).parent < 0) boneP(ps, vc, light, anim, time, frames, i, r, g, b, alpha);
+    }
+
+    private void boneP(PoseStack ps, VertexConsumer vc, int light, BedrockAnim anim, float time, java.util.function.Function<String, Object[]> frames, int idx,
+                       float r, float g, float b, float a) {
+        Bone bo = bones.get(idx);
+        Object[] fr = frames.apply(bo.name);
+        ps.pushPose();
+        BedrockAnim.Pose pose = null;
+        if (fr != null) {
+            ps.last().pose().set((Matrix4f) fr[0]);
+            ps.last().normal().set((Matrix3f) fr[1]);
+        } else if (anim != null) {
+            pose = anim.sample(bo.name, time);
+        }
+        float px = bo.pivot[0], py = 24 - bo.pivot[1], pz = bo.pivot[2];
+        if (pose != null && pose.pos != null) ps.translate(pose.pos[0] / 16F, -pose.pos[1] / 16F, pose.pos[2] / 16F);
+        ps.translate(px / 16F, py / 16F, pz / 16F);
+        float rx = bo.rot[0], ry = bo.rot[1], rz = bo.rot[2];
+        if (pose != null && pose.rot != null) {
+            rx += pose.rot[0];
+            ry += pose.rot[1];
+            rz += pose.rot[2];
+        }
+        rotateV(ps, rx, ry, rz);
+        if (pose != null && pose.scale != null) ps.scale(pose.scale[0], pose.scale[1], pose.scale[2]);
+        ps.translate(-px / 16F, -py / 16F, -pz / 16F);
+        if (!bo.hide) for (Cube c : bo.cubes) cubeP(ps, vc, light, c, r, g, b, a);
+        for (int ch : bo.children) boneP(ps, vc, light, anim, time, frames, ch, r, g, b, a);
+        ps.popPose();
+    }
+
+    /** the vanilla model space: the angles are the same numbers, z then y then x */
+    private static void rotateV(PoseStack ps, float rx, float ry, float rz) {
+        if (rx == 0 && ry == 0 && rz == 0) return;
+        ps.mulPose(new org.joml.Quaternionf().rotationZYX((float) Math.toRadians(rz), (float) Math.toRadians(ry), (float) Math.toRadians(rx)));
+    }
+
+    private static void cubeP(PoseStack ps, VertexConsumer vc, int light, Cube c, float r, float g, float b, float a) {
+        boolean turned = c.rot != null;
+        if (turned) {
+            ps.pushPose();
+            float[] pv = c.pivot == null ? new float[3] : c.pivot;
+            ps.translate(pv[0] / 16F, (24 - pv[1]) / 16F, pv[2] / 16F);
+            rotateV(ps, c.rot[0], c.rot[1], c.rot[2]);
+            ps.translate(-pv[0] / 16F, -(24 - pv[1]) / 16F, -pv[2] / 16F);
+        }
+        Matrix4f m = ps.last().pose();
+        Matrix3f n = ps.last().normal();
+        Vector3f nv = new Vector3f();
+        for (int f = 0; f < 6; f++) {
+            float[] q = c.quads[f];
+            if (q == null) continue;
+            n.transform(c.normals[f][0], -c.normals[f][1], c.normals[f][2], nv);
+            nv.normalize();
+            for (int k = 0; k < 4; k++) {
+                vc.vertex(m, q[k * 5] / 16F, (24 - q[k * 5 + 1]) / 16F, q[k * 5 + 2] / 16F).color(r, g, b, a).uv(q[k * 5 + 3], q[k * 5 + 4])
+                        .overlayCoords(overlay).uv2(light).normal(nv.x, nv.y, nv.z).endVertex();
+            }
+        }
+        if (turned) ps.popPose();
+    }
+
     /** Bedrock's angles in the y-up space: Z, then Y, then X, the signs of x and z reversed. */
     private static void rotate(PoseStack ps, float rx, float ry, float rz) {
         if (rx == 0 && ry == 0 && rz == 0) return;
