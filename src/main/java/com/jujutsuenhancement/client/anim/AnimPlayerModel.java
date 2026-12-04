@@ -82,9 +82,38 @@ public final class AnimPlayerModel extends PlayerModel<AbstractClientPlayer> {
             return;
         }
         float t = time[0];
-        BedrockAnim.Pose root = anim.sample("root", t);
-        BedrockAnim.Pose bodyPose = anim.sample("body", t);
-        PlayerAnims.setItemRot(player.getId(), pose(anim.sample("rightItem", t)));
+        applyPose(n -> anim.sample(n, t), player.getId());
+    }
+
+    /**
+     * Poses a stand-in model (no player) like a creature of the mod: {@code anim} (may be null) at {@code t} and the rest rotation (degrees) of the creature's
+     * bones, so armour drawn on it follows the creature.
+     */
+    public void poseCreature(BedrockAnim anim, float t, java.util.function.Function<String, float[]> rest) {
+        for (ModelPart pt : new ModelPart[] {head, body, rightArm, leftArm, rightLeg, leftLeg}) pt.resetPose();
+        stash();
+        java.util.function.Function<String, BedrockAnim.Pose> s = n -> {
+            BedrockAnim.Pose a = anim == null ? null : anim.sample(n, t);
+            float[] r = rest == null ? null : rest.apply(n);
+            boolean has = r != null && (r[0] != 0 || r[1] != 0 || r[2] != 0);
+            if (a == null && !has) return null;
+            BedrockAnim.Pose o = new BedrockAnim.Pose();
+            o.rot = new float[3];
+            if (has) for (int i = 0; i < 3; i++) o.rot[i] += r[i];
+            if (a != null && a.rot != null) for (int i = 0; i < 3; i++) o.rot[i] += a.rot[i];
+            if (a != null) {
+                o.pos = a.pos;
+                o.scale = a.scale;
+            }
+            return o;
+        };
+        applyPose(s, -1);
+    }
+
+    private void applyPose(java.util.function.Function<String, BedrockAnim.Pose> s, int id) {
+        BedrockAnim.Pose root = s.apply("root");
+        BedrockAnim.Pose bodyPose = s.apply("body");
+        if (id >= 0) PlayerAnims.setItemRot(id, pose(s.apply("rightItem")));
 
         Matrix4f rootW = new Matrix4f();
         if (root != null) rootW = world(new Matrix4f(), 0, 24, 0, root, null);
@@ -95,8 +124,8 @@ public final class AnimPlayerModel extends PlayerModel<AbstractClientPlayer> {
         java.util.Map<String, Matrix4f> bones = new java.util.HashMap<>();
         bones.put("root", rootW);
         bones.put("body", bodyW);
-        BedrockAnim.Pose hp = anim.sample("head", t), rp = anim.sample("rightArm", t), lp = anim.sample("leftArm", t);
-        BedrockAnim.Pose rlp = anim.sample("rightLeg", t), llp = anim.sample("leftLeg", t);
+        BedrockAnim.Pose hp = s.apply("head"), rp = s.apply("rightArm"), lp = s.apply("leftArm");
+        BedrockAnim.Pose rlp = s.apply("rightLeg"), llp = s.apply("leftLeg");
         float[] hr = {head.xRot, head.yRot, head.zRot}, rr = {rightArm.xRot, rightArm.yRot, rightArm.zRot};
         float[] lr = {leftArm.xRot, leftArm.yRot, leftArm.zRot}, rlr = {rightLeg.xRot, rightLeg.yRot, rightLeg.zRot};
         float[] llr = {leftLeg.xRot, leftLeg.yRot, leftLeg.zRot};
@@ -106,8 +135,8 @@ public final class AnimPlayerModel extends PlayerModel<AbstractClientPlayer> {
         bones.put("leftArm", world(bodyW, leftArm.x, leftArm.y, leftArm.z, lp, lr));
         bones.put("rightLeg", world(rootW, rightLeg.x, rightLeg.y, rightLeg.z, rlp, rlr));
         bones.put("leftLeg", world(rootW, leftLeg.x, leftLeg.y, leftLeg.z, llp, llr));
-        bones.put("rightItem", world(rightArmW, -6, 9, 1, anim.sample("rightItem", t), null));
-        PlayerAnims.setPose(player.getId(), bones);
+        bones.put("rightItem", world(rightArmW, -6, 9, 1, s.apply("rightItem"), null));
+        if (id >= 0) PlayerAnims.setPose(id, bones);
         apply(body, rootW, body.x, body.y, body.z, bodyPose, bodyRot);
         apply(head, bodyW, head.x, head.y, head.z, hp, hr);
         apply(rightArm, bodyW, rightArm.x, rightArm.y, rightArm.z, rp, rr);

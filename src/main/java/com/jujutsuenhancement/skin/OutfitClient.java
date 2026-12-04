@@ -36,16 +36,28 @@ final class OutfitClient {
         return s == null || s.clothed() ? null : s.pieces();
     }
 
-    static String[] mine() {
+    /** the pieces of the player (target -1) or of the creature with that entity id */
+    static String[] pieces(int target) {
         AbstractClientPlayer p = Minecraft.getInstance().player;
-        State s = p == null ? null : STATES.get(p.getId());
+        int id = target < 0 ? (p == null ? -1 : p.getId()) : target;
+        State s = STATES.get(id);
         return s == null ? new String[] {"", "", ""} : s.pieces().clone();
     }
 
-    static void openScreen(boolean replayAfter) {
+    /** a creature of the mod that wears a skin can wear an outfit (a creature with its own model already has its clothes) */
+    static boolean canDress(int entityId) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !(mc.level.getEntity(entityId) instanceof com.jujutsuenhancement.bfn.BfnEntity)) return false;
+        for (SkinBridge b : SkinBridge.all()) {
+            if (b.state(entityId) != null) return true;
+        }
+        return false;
+    }
+
+    static void openScreen(boolean replayAfter, int[] others) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        SkinClient.beginWait(replayAfter);
-        mc.setScreen(new OutfitScreen());
+        SkinClient.beginWait(replayAfter, others);
+        mc.setScreen(new OutfitScreen(-1));
     }
 }

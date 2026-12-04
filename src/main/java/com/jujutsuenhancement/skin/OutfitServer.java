@@ -6,7 +6,9 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import com.jujutsuenhancement.bfn.BfnEntity;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -28,7 +30,7 @@ public final class OutfitServer {
 
     private OutfitServer() {}
 
-    static String[] pieces(ServerPlayer p) {
+    static String[] pieces(Entity p) {
         CompoundTag t = p.getPersistentData().getCompound(KEY);
         return new String[] {t.getString("head"), t.getString("chest"), t.getString("legs")};
     }
@@ -43,15 +45,22 @@ public final class OutfitServer {
         ctx.get().enqueueWork(() -> {
             ServerPlayer p = ctx.get().getSender();
             if (p == null || m.slot() < 0 || m.slot() > 2) return;
+            Entity target = p;
+            if (m.target() >= 0) {   // a creature of the mod near the sender (the other person of a CG)
+                target = p.level().getEntity(m.target());
+                if (!(target instanceof BfnEntity) || target.distanceToSqr(p) > 64.0 * 64.0) return;
+            }
             String id = m.id();
             if (!id.isEmpty()) {
                 var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation("jujutsuenhancement", id));
                 if (!(item instanceof BedrockArmorItem a) || a.getEquipmentSlot() != EQUIP[m.slot()]) return;
             }
-            CompoundTag t = p.getPersistentData().getCompound(KEY);
+            final Entity tgt = target;
+            CompoundTag t = tgt.getPersistentData().getCompound(KEY);
             t.putString(SLOTS[m.slot()], id);
-            p.getPersistentData().put(KEY, t);
-            push(p, true);
+            tgt.getPersistentData().put(KEY, t);
+            if (tgt instanceof ServerPlayer sp) push(sp, true);
+            else SkinNet.CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> tgt), new SkinNet.SyncOutfit(tgt.getId(), pieces(tgt), false));
         });
         ctx.get().setPacketHandled(true);
     }
@@ -74,6 +83,8 @@ public final class OutfitServer {
     public static void onTrack(PlayerEvent.StartTracking e) {
         if (e.getTarget() instanceof ServerPlayer t && e.getEntity() instanceof ServerPlayer viewer) {
             SkinNet.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer), new SkinNet.SyncOutfit(t.getId(), pieces(t), clothed(t)));
+        } else if (e.getTarget() instanceof BfnEntity c && e.getEntity() instanceof ServerPlayer viewer && c.getPersistentData().contains(KEY)) {
+            SkinNet.CHANNEL.send(PacketDistributor.PLAYER.with(() -> viewer), new SkinNet.SyncOutfit(c.getId(), pieces(c), false));
         }
     }
 

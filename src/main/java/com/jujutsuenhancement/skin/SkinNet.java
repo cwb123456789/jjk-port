@@ -13,14 +13,14 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Packets of the add-on: open the skin screen on the client (S2C) and tell the server that it was closed (C2S). */
 final class SkinNet {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation("jujutsuenhancement", "skin"),
             () -> VERSION, v -> true, v -> true);
 
     record Open(boolean replayAfter, int[] others, boolean outfit) {}
 
-    /** C2S: wear (or, with an empty id, take off) a piece of outfit in the slot 0 head, 1 chest, 2 legs */
-    record SetOutfit(int slot, String id) {}
+    /** C2S: wear (or, with an empty id, take off) a piece of outfit in the slot 0 head, 1 chest, 2 legs; target -1 = the sender, else a creature's entity id */
+    record SetOutfit(int target, int slot, String id) {}
 
     /** S2C: the outfit of an entity (ids of head, chest, legs; "" for none) and whether its model already comes with clothes */
     record SyncOutfit(int entityId, String[] pieces, boolean clothed) {}
@@ -37,9 +37,10 @@ final class SkinNet {
             b.writeBoolean(m.outfit());
         }, b -> new Open(b.readBoolean(), b.readVarIntArray(), b.readBoolean()), SkinNet::onOpen);
         CHANNEL.registerMessage(id++, SetOutfit.class, (m, b) -> {
+            b.writeInt(m.target());
             b.writeVarInt(m.slot());
             b.writeUtf(m.id());
-        }, b -> new SetOutfit(b.readVarInt(), b.readUtf()), OutfitServer::onSet);
+        }, b -> new SetOutfit(b.readInt(), b.readVarInt(), b.readUtf()), OutfitServer::onSet);
         CHANNEL.registerMessage(id++, SyncOutfit.class, (m, b) -> {
             b.writeVarInt(m.entityId());
             for (int i = 0; i < 3; i++) b.writeUtf(m.pieces()[i]);
@@ -59,7 +60,7 @@ final class SkinNet {
 
     private static void onOpen(Open m, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            if (m.outfit()) OutfitClient.openScreen(m.replayAfter());
+            if (m.outfit()) OutfitClient.openScreen(m.replayAfter(), m.others());
             else SkinClient.openScreen(m.replayAfter(), m.others());
         }));
         ctx.get().setPacketHandled(true);

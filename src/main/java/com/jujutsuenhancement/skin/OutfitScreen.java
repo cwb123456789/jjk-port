@@ -16,10 +16,14 @@ final class OutfitScreen extends Screen {
     private static final int COLS = 3, ROWS = 6, W = 130, H = 20;
     private int part;
     private int page;
-    private final String[] chosen = OutfitClient.mine();
+    private final int target;
+    private final String[] chosen;
 
-    OutfitScreen() {
-        super(Component.literal("服饰替换"));
+    /** target -1: the player's own outfit; otherwise the entity id of a creature (the other person of a CG) */
+    OutfitScreen(int target) {
+        super(Component.literal(target < 0 ? "服饰替换" : "服饰替换 - CG 中的另一个人"));
+        this.target = target;
+        this.chosen = OutfitClient.pieces(target);
     }
 
     private List<String> list() {
@@ -33,7 +37,7 @@ final class OutfitScreen extends Screen {
 
     private void choose(int slot, String id) {
         chosen[slot] = id;
-        SkinNet.CHANNEL.sendToServer(new SkinNet.SetOutfit(slot, id));
+        SkinNet.CHANNEL.sendToServer(new SkinNet.SetOutfit(target, slot, id));
         rebuildWidgets();
     }
 

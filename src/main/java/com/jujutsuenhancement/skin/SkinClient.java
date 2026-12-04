@@ -32,6 +32,8 @@ final class SkinClient {
     /** after 咒术替换: the skin screen was opened, tell the server when it is closed so the CG restarts */
     static boolean waitingScreen;
     private static final List<Integer> pendingOthers = new ArrayList<>();
+    /** the pending screens of the other people of the CG are outfit screens (服饰替换) */
+    private static boolean pendingOutfit;
     private static SkinBridge lastBridge;
     private static int waitTicks;
 
@@ -80,13 +82,18 @@ final class SkinClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen == null && ++waitTicks > 3) {
             waitTicks = 0;
-            if (!pendingOthers.isEmpty() && lastBridge != null) {   // the other people of the CG: their skin screens, one after the other
+            while (!pendingOthers.isEmpty() && (pendingOutfit || lastBridge != null)) {   // the other people of the CG: their screens, one after the other
                 int id = pendingOthers.remove(0);
-                if (mc.level != null && mc.level.getEntity(id) != null) {
-                    mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("请选择 CG 中另一个人的皮肤: " + mc.level.getEntity(id).getName().getString()), true);
-                    lastBridge.openScreen(id);
+                if (mc.level == null || mc.level.getEntity(id) == null) continue;
+                if (pendingOutfit) {
+                    if (!OutfitClient.canDress(id)) continue;
+                    mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("请选择 CG 中另一个人的服饰: " + mc.level.getEntity(id).getName().getString()), true);
+                    mc.setScreen(new OutfitScreen(id));
                     return;
                 }
+                mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal("请选择 CG 中另一个人的皮肤: " + mc.level.getEntity(id).getName().getString()), true);
+                lastBridge.openScreen(id);
+                return;
             }
             waitingScreen = false;
             SkinNet.CHANNEL.sendToServer(new SkinNet.Done());
@@ -107,6 +114,7 @@ final class SkinClient {
         waitingScreen = replayAfter;
         waitTicks = 0;
         pendingOthers.clear();
+        pendingOutfit = false;
         if (replayAfter) for (int id : others) pendingOthers.add(id);
         if (all.size() == 1) {
             lastBridge = all.get(0);
@@ -116,16 +124,30 @@ final class SkinClient {
     }
 
     /** the outfit screen replaces the skin screen: the CG restarts when it is closed, nobody else has a screen to go through */
-    static void beginWait(boolean replayAfter) {
+    static void beginWait(boolean replayAfter, int[] others) {
         waitingScreen = replayAfter;
         waitTicks = 0;
         pendingOthers.clear();
+        pendingOutfit = true;
+        if (replayAfter) for (int id : others) pendingOthers.add(id);
     }
 
     static void openFrom(SkinBridge b) {
         Minecraft mc = Minecraft.getInstance();
         lastBridge = b;
         if (mc.player != null) b.openScreen(mc.player.getId());
+    }
+
+    /** the six bones of the player skeleton, whatever way a creature's geometry spells them (left_arm, leftarm, LeftArm ...) */
+    private static String canonical(String name) {
+        String k = name.toLowerCase(java.util.Locale.ROOT).replace("_", "").replace("-", "");
+        return switch (k) {
+            case "leftarm" -> "leftArm";
+            case "rightarm" -> "rightArm";
+            case "leftleg" -> "leftLeg";
+            case "rightleg" -> "rightLeg";
+            default -> name;
+        };
     }
 
     private static float[] rad(float[] deg) {
@@ -150,7 +172,7 @@ final class SkinClient {
             if (anim != null) names.addAll(anim.boneNames());
             if (creature != null) names.addAll(creature.boneNames());
             for (String name : names) {
-                Object bone = br.bone(bm, name);
+                Object bone = br.bone(bm, canonical(name));
                 if (bone == null) continue;
                 float[] rest = creature == null ? null : creature.restRot(name);
                 BedrockAnim.Pose p = anim == null ? null : anim.sample(name, time);
@@ -167,6 +189,7 @@ final class SkinClient {
             VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(tex.base()));
             br.render(bm, ps, vc, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
             if (tex.glow() != null) br.render(bm, ps, buffers.getBuffer(RenderType.eyes(tex.glow())), 0xF000F0, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            OutfitCreature.draw(e, ps, buffers, light, anim, time, creature);
             ps.popPose();
             return true;
         }
