@@ -48,14 +48,47 @@ public final class BfnEntityRenderer extends EntityRenderer<BfnEntity> {
         return !(e.blind2() && (vis & 1) != 0);
     }
 
+    /** Implemented by the skin add-on: draws a creature that wears a skin instead of its own primary geometry (true = drawn). The stack is at the creature's feet. */
+    public interface SkinHook {
+        boolean draw(BfnEntity e, PoseStack ps, MultiBufferSource buffers, int light, int overlay, BedrockAnim anim, float time, BedrockModel creature);
+    }
+
+    public static volatile SkinHook skinHook;
+
+    private static int hurtOverlay(BfnEntity e) {
+        return e.hurtTicks() > 0 || e.deathTicks() > 0
+                ? net.minecraft.client.renderer.texture.OverlayTexture.pack(net.minecraft.client.renderer.texture.OverlayTexture.u(0.0F),
+                        net.minecraft.client.renderer.texture.OverlayTexture.v(true))
+                : net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+    }
+
     @Override
     public void render(BfnEntity e, float yaw, float partialTick, PoseStack ps, MultiBufferSource buf, int light) {
         EntityDefs.Def d = EntityDefs.get(e.bid());
         if (d == null) return;
         float[] t = new float[1];
         BedrockAnim anim = PlayerAnims.currentOf(e, partialTick, t);
+        // a creature that wears a skin: the skin's bones take the pose of the creature's animation, the creature's own primary geometry is not drawn
+        boolean skinned = false;
+        SkinHook hook = skinHook;
+        String primary = d.geomap().get("default");
+        if (hook != null && primary != null) {
+            ps.pushPose();
+            float sc = e.scale();
+            if (sc != 1.0F) ps.scale(sc, sc, sc);
+            if (e.deathTicks() > 0) {
+                float f = (float) Math.sqrt(Math.min(1.0F, (e.deathTicks() + partialTick - 1.0F) / 20.0F * 1.6F));
+                float a = 180.0F - e.getYRot();
+                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(a));
+                ps.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(f * 90.0F));
+                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-a));
+            }
+            skinned = hook.draw(e, ps, buf, light, hurtOverlay(e), anim, t[0], BedrockModel.get(primary));
+            ps.popPose();
+        }
         for (RenderControllers.Layer layer : RenderControllers.layers(e, d, d.rc())) {
             if (layer.geometry() == null) continue;
+            if (skinned && layer.geometry().equals(primary)) continue;
             BedrockModel m = BedrockModel.get(layer.geometry());
             if (m == null) continue;
             String mat = layer.material();

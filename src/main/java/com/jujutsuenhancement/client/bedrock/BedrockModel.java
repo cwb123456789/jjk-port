@@ -147,6 +147,17 @@ public final class BedrockModel {
         return c;
     }
 
+    /** the names of the bones of the geometry */
+    public java.util.Set<String> boneNames() {
+        return byName.keySet();
+    }
+
+    /** the rest rotation (degrees) of a bone of the geometry, null when it has none */
+    public float[] restRot(String bone) {
+        Integer i = byName.get(bone);
+        return i == null ? null : bones.get(i).rot;
+    }
+
     public static BedrockModel get(String geometry) {
         if (CACHE.containsKey(geometry)) return CACHE.get(geometry);
         BedrockModel m = null;

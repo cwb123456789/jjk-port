@@ -40,6 +40,7 @@ final class SkinClient {
     static void init() {
         MinecraftForge.EVENT_BUS.register(new SkinClient());
         AnimPlayerModel.hook = SkinClient::draw;
+        com.jujutsuenhancement.client.render.BfnEntityRenderer.skinHook = SkinClient::drawCreature;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -129,6 +130,47 @@ final class SkinClient {
 
     private static float[] rad(float[] deg) {
         return new float[] {(float) Math.toRadians(deg[0]), (float) Math.toRadians(deg[1]), (float) Math.toRadians(deg[2])};
+    }
+
+    /**
+     * A creature of the mod that wears a skin (the skin mods' state is by entity id): the skin's bones of the names the creature's geometry and its
+     * animation use take the creature's rest rotation plus the animation's pose, so a creature that kneels or lies kneels or lies in the skin too.
+     */
+    private static boolean drawCreature(com.jujutsuenhancement.bfn.BfnEntity e, PoseStack ps, MultiBufferSource buffers, int light, int overlay, BedrockAnim anim, float time,
+                                        com.jujutsuenhancement.client.bedrock.BedrockModel creature) {
+        for (SkinBridge br : SkinBridge.all()) {
+            Object st = br.state(e.getId());
+            if (st == null) continue;
+            String skin = br.skinOf(st);
+            Object bm = skin == null ? null : br.model(st);
+            SkinTextures.Pair tex = skin == null ? null : SkinTextures.get(br.texture(skin));
+            if (bm == null || tex == null) return false;
+            br.reset(bm);
+            java.util.Set<String> names = new java.util.HashSet<>();
+            if (anim != null) names.addAll(anim.boneNames());
+            if (creature != null) names.addAll(creature.boneNames());
+            for (String name : names) {
+                Object bone = br.bone(bm, name);
+                if (bone == null) continue;
+                float[] rest = creature == null ? null : creature.restRot(name);
+                BedrockAnim.Pose p = anim == null ? null : anim.sample(name, time);
+                float[] rot = new float[3];
+                if (rest != null) for (int i = 0; i < 3; i++) rot[i] += rest[i];
+                if (p != null && p.rot != null) for (int i = 0; i < 3; i++) rot[i] += p.rot[i];
+                br.setFromAnim(bone, rad(rot), p == null ? null : p.pos);
+            }
+            ps.pushPose();
+            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F - e.getYRot()));
+            ps.scale(-1.0F, -1.0F, 1.0F);
+            ps.scale(0.9375F, 0.9375F, 0.9375F);
+            ps.translate(0.0F, -1.501F, 0.0F);
+            VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(tex.base()));
+            br.render(bm, ps, vc, light, overlay, 1.0F, 1.0F, 1.0F, 1.0F);
+            if (tex.glow() != null) br.render(bm, ps, buffers.getBuffer(RenderType.eyes(tex.glow())), 0xF000F0, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            ps.popPose();
+            return true;
+        }
+        return false;
     }
 
     /** The render hook of the animated player model. */
