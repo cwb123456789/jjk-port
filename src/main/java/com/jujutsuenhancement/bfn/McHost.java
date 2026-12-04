@@ -395,6 +395,9 @@ public final class McHost implements Host {
             case "gamemode" -> gamemode(eng, c, a);
             case "xp" -> xp(eng, c, a);
             case "ride" -> ride(eng, c, a);
+            case "loot" -> loot(eng, c, a);
+            case "clone" -> clone(eng, c, a);
+            case "recipe" -> { }   // the mod has no recipes to give or take: nothing happens
             case "spreadplayers" -> spreadPlayers(eng, c, a);
             case "event" -> {
                 // event entity <selector> <event>
@@ -925,6 +928,64 @@ public final class McHost implements Host {
         for (ServerPlayer sp : players(eng, c, a.get(1))) {
             if (levels) sp.giveExperienceLevels(n);
             else sp.giveExperiencePoints(n);
+        }
+    }
+
+    /** loot spawn <x y z> loot <table> : the items of the pack's table drop at the position */
+    private void loot(Engine eng, Ctx c, List<String> a) {
+        ServerLevel lv = level(c.dim());
+        if (lv == null || a.size() < 5 || !a.get(0).equals("spawn")) {
+            unknown("loot " + (a.isEmpty() ? "" : a.get(0)));
+            return;
+        }
+        int[] nx = new int[1];
+        double[] p = eng.resolve(Coords.read(a, 1, nx), c);
+        if (nx[0] + 1 >= a.size() || !a.get(nx[0]).equals("loot")) {
+            unknown("loot source " + a.get(nx[0]));
+            return;
+        }
+        String table = a.get(nx[0] + 1);
+        if (!LootTables.has(table)) {
+            unknown("loot table " + table);
+            return;
+        }
+        for (net.minecraft.world.item.ItemStack st : LootTables.roll(lv, BlockPos.containing(p[0], p[1], p[2]), table)) {
+            lv.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(lv, p[0], p[1], p[2], st));
+        }
+    }
+
+    /** clone <begin> <end> <destination> [replace|masked|filtered] [normal|move|force] : block states only */
+    private void clone(Engine eng, Ctx c, List<String> a) {
+        ServerLevel lv = level(c.dim());
+        if (lv == null || a.size() < 3) return;
+        int[] nx = new int[1];
+        double[] p1 = eng.resolve(Coords.read(a, 0, nx), c), p2 = eng.resolve(Coords.read(a, nx[0], nx), c), d = eng.resolve(Coords.read(a, nx[0], nx), c);
+        String mask = nx[0] < a.size() ? a.get(nx[0]) : "replace";
+        String mode = nx[0] + 1 < a.size() ? a.get(nx[0] + 1) : "normal";
+        BlockPos lo = BlockPos.containing(Math.min(p1[0], p2[0]), Math.min(p1[1], p2[1]), Math.min(p1[2], p2[2]));
+        BlockPos hi = BlockPos.containing(Math.max(p1[0], p2[0]), Math.max(p1[1], p2[1]), Math.max(p1[2], p2[2]));
+        BlockPos to = BlockPos.containing(d[0], d[1], d[2]);
+        int dx = hi.getX() - lo.getX() + 1, dy = hi.getY() - lo.getY() + 1, dz = hi.getZ() - lo.getZ() + 1;
+        if ((long) dx * dy * dz > 32768) return;
+        List<BlockPos> src = new ArrayList<>();
+        List<BlockState> st = new ArrayList<>();
+        for (int x = 0; x < dx; x++) for (int y = 0; y < dy; y++) for (int z = 0; z < dz; z++) {
+            BlockPos sp = lo.offset(x, y, z);
+            if (!lv.hasChunkAt(sp) || lv.isOutsideBuildHeight(sp)) return;
+            src.add(sp);
+            st.add(lv.getBlockState(sp));
+        }
+        for (int i = 0; i < src.size(); i++) {
+            BlockPos off = src.get(i).subtract(lo);
+            BlockPos dp = to.offset(off);
+            if (!lv.hasChunkAt(dp) || lv.isOutsideBuildHeight(dp)) continue;
+            if (mask.equals("masked") && st.get(i).isAir()) continue;
+            lv.setBlock(dp, st.get(i), 2);
+        }
+        if (mode.equals("move")) {
+            java.util.Set<BlockPos> written = new java.util.HashSet<>();
+            for (BlockPos sp : src) written.add(to.offset(sp.subtract(lo)));
+            for (BlockPos sp : src) if (!written.contains(sp)) lv.setBlock(sp, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
         }
     }
 
