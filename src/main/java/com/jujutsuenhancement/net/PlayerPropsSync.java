@@ -29,8 +29,7 @@ public final class PlayerPropsSync {
 
     /**
      * The render controllers of the Bedrock player (player_entity.json) that draw an extra model on the player, chosen by its properties. Left out:
-     * the vanilla player ones, the six eyes (own layer), the katana (held item layer), the Sukuna markings (not wanted), the locators, and the
-     * whole-body replacements heian_sukuna / body_transfigure / mahito_weapons (Mahito batch).
+     * the vanilla player ones, the six eyes (own layer), the katana (held item layer), the Sukuna markings (not wanted) and the locators.
      */
     public static final List<String> CONTROLLERS = List.of(
             "controller.render.hazy_moon",
@@ -59,7 +58,8 @@ public final class PlayerPropsSync {
             "controller.render.hollow_basket",
             "controller.render.granite_cero",
             "controller.render.granite_cero_outline",
-            "controller.render.slash_template");
+            "controller.render.slash_template",
+            "controller.render.heian_sukuna", "controller.render.body_transfigure", "controller.render.mahito_weapons");
 
     private PlayerPropsSync() {}
 

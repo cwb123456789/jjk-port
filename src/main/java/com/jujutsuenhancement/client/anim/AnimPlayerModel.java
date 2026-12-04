@@ -34,12 +34,15 @@ public final class AnimPlayerModel extends PlayerModel<AbstractClientPlayer> {
     public float curTime;
     /** true when the last draw of this model was done by the skin add-on (a worn skin) */
     public boolean skinDrawn;
+    /** body_transformation is set: the vanilla body is not drawn (an extra model replaces it, see PlayerExtrasLayer) */
+    public boolean bodyHidden;
 
     @Override
     public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack poseStack, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light,
             int overlay, float r, float g, float b, float a) {
         RenderHook h = hook;
         skinDrawn = false;
+        if (bodyHidden) return;
         if (h != null && h.render(this, poseStack, buffer, light, overlay, r, g, b, a)) {
             skinDrawn = true;
             return;
@@ -68,6 +71,7 @@ public final class AnimPlayerModel extends PlayerModel<AbstractClientPlayer> {
     public void setupAnim(AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float ageInTicks,
                           float netHeadYaw, float headPitch) {
         super.setupAnim(player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        bodyHidden = com.jujutsuenhancement.client.render.PlayerExtras.prop(player.getId(), "body_transformation") != 0;
         stash();
         BedrockAnim anim = PlayerAnims.current(player, ageInTicks, time);
         curAnim = anim;

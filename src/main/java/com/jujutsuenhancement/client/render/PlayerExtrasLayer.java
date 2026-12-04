@@ -88,7 +88,9 @@ public final class PlayerExtrasLayer extends RenderLayer<AbstractClientPlayer, P
             BedrockModel m = BedrockModel.get(layer.geometry());
             if (m == null) continue;
             String mat = layer.material();
-            ResourceLocation tex = new ResourceLocation(JujutsuEnhancement.MODID, "textures/bedrock/" + layer.texture().substring("textures/".length()) + ".png");
+            // "Texture.default" of the player is the player's own skin
+            ResourceLocation tex = layer.texture().equals(d.tex().get("default")) ? player.getSkinTextureLocation()
+                    : new ResourceLocation(JujutsuEnhancement.MODID, "textures/bedrock/" + layer.texture().substring("textures/".length()) + ".png");
             RenderType rt;
             boolean bright = layer.fullBright();
             boolean immediate = false;
