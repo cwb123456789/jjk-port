@@ -85,10 +85,9 @@ public final class PlayerPropsSync {
     }
 
     private static String text(ServerPlayer p) {
-        com.jujutsuenhancement.bfn.McEnt me = new com.jujutsuenhancement.bfn.McEnt(p, com.jujutsuenhancement.bfn.McHost.dimOf(p.level()));
         StringBuilder sb = new StringBuilder();
         for (String n : names()) {
-            double v = me.property(n);
+            double v = com.jujutsuenhancement.bfn.PropAccess.property(p, n);
             if (v != 0) sb.append(n).append('=').append(v == Math.rint(v) ? Long.toString((long) v) : Double.toString(v)).append(';');
         }
         return sb.toString();
