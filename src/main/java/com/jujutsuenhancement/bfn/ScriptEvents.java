@@ -94,6 +94,8 @@ final class ScriptEvents {
             case "ds:spiral_shoot" -> ProjScripts.spiral(host, e, args);
             case "ds:move_projectile_target" -> ProjScripts.moveProjectileTarget(e, args);
             case "ds:bezier_shoot_pincer" -> Bezier.pincer(host, eng, c, e, args);
+            case "ds:human_count" -> MahitoItems.count(e);
+            case "ds:remove_humans" -> MahitoItems.remove(e, args);
             case "ds:spawn_middle" -> SpawnMiddle.run(host, eng, c, e, args);
             case "ds:sphere_fill" -> BlockFill.sphere(host, c, e, args);
             case "ds:removearea" -> BlockFill.removeArea(host, c, args);
