@@ -38,8 +38,20 @@ public class BedrockWeaponItem extends BedrockItem implements GeoItem {
         return hasModel;
     }
 
+    /** the attachables that name a first-person animation (context.is_first_person): the offsets of the item and the arm in the player's view */
+    private static final java.util.Map<String, String> FIRST_PERSON = java.util.Map.of(
+            "festering_life_blade", "animation.festering_life_blade.firstperson");
+
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        String first = FIRST_PERSON.get(id);
+        if (first != null) {
+            controllers.add(new AnimationController<>(this, "first_person", 0, state -> {
+                if (!com.jujutsuenhancement.client.render.HeldWeaponRenderer.firstPerson) return PlayState.STOP;
+                state.setAnimation(RawAnimation.begin().thenLoop(first));
+                return PlayState.CONTINUE;
+            }));
+        }
         if (idleAnimation == null) return;
         controllers.add(new AnimationController<>(this, "idle", 0, state -> {
             state.setAnimation(RawAnimation.begin().thenLoop(idleAnimation));

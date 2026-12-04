@@ -26,6 +26,9 @@ public final class HeldWeaponRenderer extends GeoArmorRenderer<BedrockWeaponItem
         return holder;
     }
 
+    /** true while the weapon is drawn in the local player's view (the attachables' context.is_first_person) */
+    public static boolean firstPerson;
+
     @Override
     public void prepForRender(net.minecraft.world.entity.Entity entity, net.minecraft.world.item.ItemStack stack,
                               net.minecraft.world.entity.EquipmentSlot slot, net.minecraft.client.model.HumanoidModel<?> baseModel) {
