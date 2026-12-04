@@ -36,6 +36,7 @@ final class CoreLoops {
         if (tick % 80 == 0) BarrierRules.tick(host, server);
         if (tick % 40 == 0) BloodDilution.tick(server);
         PrisonIsolation.tick(server);
+        Mahoraga.tick(server);
         // The add-on's opening menu (tag "menu": black camera fade, invisibility, looking down, HUD hidden) is not ported, so a
         // player must never stay in it: the add-on's own "menu off" mode (_scores: menuoff Mode = one Mode -> menu_end) is kept on.
         if (tick % 20 == 0 && sc.objective("Mode") != null) {

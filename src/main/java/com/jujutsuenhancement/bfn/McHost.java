@@ -841,6 +841,8 @@ public final class McHost implements Host {
         for (Ent e : eng.select(a.get(0), c)) {
             if (!(e.handle() instanceof Player p)) continue;
             net.minecraft.world.item.ItemStack st = proto.copy();
+            String extra = a.size() > 3 ? String.join(" ", a.subList(3, a.size())) : "";
+            DeathKeep.mark(st, extra.contains("keep_on_death"), extra.contains("lock_in_inventory"));
             if (!p.getInventory().add(st)) p.drop(st, false);
         }
     }

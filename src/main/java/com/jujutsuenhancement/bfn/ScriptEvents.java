@@ -13,6 +13,7 @@ final class ScriptEvents {
     /** @return false when the id is not handled (yet) */
     static boolean run(McHost host, Engine eng, Ctx c, String id, List<String> args) {
         if (c.self() == null || !(c.self().handle() instanceof Entity e)) return true;
+        if (id.startsWith("mahoraga:")) return Mahoraga.scriptEvent(id, e, args);
         switch (id) {
             case "ds:prison_realm_check" -> PrisonIsolation.check(e.getServer());
             case "ds:knockback" -> knock(e, view(e), num(args, 0), num(args, 1));
@@ -95,6 +96,7 @@ final class ScriptEvents {
             case "ds:bezier_shoot_pincer" -> Bezier.pincer(host, eng, c, e, args);
             case "ds:spawn_middle" -> SpawnMiddle.run(host, eng, c, e, args);
             case "ds:sphere_fill" -> BlockFill.sphere(host, c, e, args);
+            case "ds:removearea" -> BlockFill.removeArea(host, c, args);
             case "ds:crater" -> BlockFill.crater(host, c, args);
             case "ds:air_sphere" -> BlockFill.airSphere(host, c, args);
             case "ds:blockplacer" -> BlockFill.blockPlacer(host, c, args);

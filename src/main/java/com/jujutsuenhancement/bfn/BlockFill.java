@@ -351,6 +351,120 @@ final class BlockFill {
         });
     }
 
+    // ---------------------------------------------------------------------------------------------------------------- removearea
+
+    /** PROTECTED_BLOCKS of fill_blocks.js */
+    private static final java.util.Set<String> PROTECTED = new java.util.HashSet<>(java.util.List.of("air", "bedrock", "chest", "trapped_chest",
+            "ender_chest", "barrel", "shulker_box", "white_shulker_box", "orange_shulker_box", "magenta_shulker_box", "light_blue_shulker_box",
+            "yellow_shulker_box", "lime_shulker_box", "pink_shulker_box", "gray_shulker_box", "light_gray_shulker_box", "cyan_shulker_box",
+            "purple_shulker_box", "blue_shulker_box", "brown_shulker_box", "green_shulker_box", "red_shulker_box", "black_shulker_box", "hopper",
+            "dropper", "dispenser", "furnace", "blast_furnace", "smoker", "brewing_stand", "cauldron", "composter", "lectern", "jukebox",
+            "chiseled_bookshelf", "command_block", "chain_command_block", "repeating_command_block", "structure_block", "jigsaw", "barrier"));
+
+    private static boolean protectedBlock(BlockState st) {
+        var key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(st.getBlock());
+        return key != null && key.getNamespace().equals("minecraft") && PROTECTED.contains(key.getPath());
+    }
+
+    private record Saved(int x, int y, int z, BlockState st) {}
+
+    /**
+     * scriptevent ds:removearea radius:R time:T blockType: the blocks of the dome above the source are replaced (default air) one horizontal layer
+     * per tick: each layer is a 4-neighbour flood fill from the source column through non-protected blocks, the removal stops at the first layer
+     * that holds none. After T ticks the blocks come back top-down, 100 per tick. (No destruction-level scaling and no griefable check there.)
+     */
+    static void removeArea(McHost host, Ctx c, List<String> args) {
+        java.util.Map<String, String> params = new java.util.HashMap<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\w+):(\\S+)|'([^']+)'|\"([^\"]+)\"").matcher(String.join(" ", args));
+        while (m.find()) {
+            if (m.group(1) != null && m.group(2) != null) params.put(m.group(1), m.group(2));
+            else if (m.group(3) != null || m.group(4) != null) params.put("blockType", m.group(3) != null ? m.group(3) : m.group(4));
+        }
+        int radius = parseInt(params.getOrDefault("radius", ""), 10);
+        if (radius == 0) radius = 10;
+        int time = parseInt(params.getOrDefault("time", ""), 600);
+        if (time == 0) time = 600;
+        BlockState replace = blockOf(host, params.getOrDefault("blockType", "minecraft:air"));
+        ServerLevel lv = host.level(c.dim());
+        if (lv == null) return;
+        double cx = c.x(), cy = c.y(), cz = c.z();
+        int bx = (int) Math.floor(cx), bz = (int) Math.floor(cz);
+        int startY = (int) Math.floor(cy);
+        int maxY = Math.min(319, startY + radius);
+        double r2 = (double) radius * radius;
+        List<Saved> saved = new ArrayList<>();
+        int[] curY = {startY};
+        boolean[] found = {false};
+        final int rad = radius, delay = time;
+        java.util.function.BooleanSupplier step = () -> {
+            if (curY[0] > maxY || (curY[0] > startY && !found[0])) {
+                killDrops(lv, cx, cy, cz, rad + 5);
+                return true;
+            }
+            int y = curY[0];
+            java.util.HashSet<Long> seen = new java.util.HashSet<>();
+            java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+            List<Saved> layer = new ArrayList<>();
+            q.add(new int[]{bx, bz});
+            seen.add(((long) bx << 32) ^ (bz & 0xffffffffL));
+            BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
+            int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            while (!q.isEmpty()) {
+                int[] cur = q.poll();
+                double dx = cur[0] - cx, dz = cur[1] - cz;
+                if (dx * dx + dz * dz > r2) continue;
+                mp.set(cur[0], y, cur[1]);
+                if (lv.isOutsideBuildHeight(mp) || !lv.hasChunkAt(mp)) continue;
+                BlockState b = lv.getBlockState(mp);
+                if (protectedBlock(b)) continue;
+                layer.add(new Saved(cur[0], y, cur[1], b));
+                for (int[] d : dirs) {
+                    int nx = cur[0] + d[0], nz = cur[1] + d[1];
+                    if (seen.add(((long) nx << 32) ^ (nz & 0xffffffffL))) q.add(new int[]{nx, nz});
+                }
+            }
+            found[0] = !layer.isEmpty();
+            if (found[0]) {
+                for (Saved s : layer) {
+                    saved.add(s);
+                    if (replace != null) set(lv, new BlockPos(s.x(), s.y(), s.z()), replace);
+                }
+                killDrops(lv, cx, cy, cz, rad + 5);
+            }
+            curY[0]++;
+            return false;
+        };
+        // the script runs the first layer at once, then one layer per tick; the restore timer starts with the event
+        if (!step.getAsBoolean()) host.addTask(step);
+        if (!saved.isEmpty()) scheduleRestore(host, lv, saved, delay);
+    }
+
+    private static void scheduleRestore(McHost host, ServerLevel lv, List<Saved> saved, int delay) {
+        BfnRuntime.afterTicks(Math.max(delay, 1), () -> {
+            java.util.TreeMap<Integer, List<Saved>> byY = new java.util.TreeMap<>(java.util.Comparator.reverseOrder());
+            for (Saved s : saved) byY.computeIfAbsent(s.y(), k -> new ArrayList<>()).add(s);
+            java.util.Iterator<List<Saved>> it = byY.values().iterator();
+            List<List<Saved>> layer = new ArrayList<>();
+            int[] idx = {0};
+            host.addTask(() -> {
+                if (layer.isEmpty()) {
+                    if (!it.hasNext()) return true;
+                    layer.add(it.next());
+                    idx[0] = 0;
+                }
+                List<Saved> l = layer.get(0);
+                int end = Math.min(idx[0] + 100, l.size());
+                for (int i = idx[0]; i < end; i++) {
+                    Saved s = l.get(i);
+                    set(lv, new BlockPos(s.x(), s.y(), s.z()), s.st());
+                }
+                idx[0] = end;
+                if (idx[0] >= l.size()) layer.clear();
+                return false;
+            });
+        });
+    }
+
     // ---------------------------------------------------------------------------------------------------------------- crater
 
     private static boolean indestructible(BlockState b) {
