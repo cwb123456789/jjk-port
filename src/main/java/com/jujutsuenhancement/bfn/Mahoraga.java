@@ -16,15 +16,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
@@ -34,7 +29,6 @@ import net.minecraftforge.registries.ForgeRegistries;
  * the adaptations to the summoned {@code ds:mahoragatamed} and back, its death, the domain break summon, and the scriptevents mahoraga:store /
  * store_enchant / check_adapting / summon / recall / death / list / clear_adaptations.
  */
-@Mod.EventBusSubscriber(modid = JujutsuEnhancement.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Mahoraga {
     private static final int COOLDOWN_SMALL = 6, COOLDOWN_MEDIUM = 20, COOLDOWN_LARGE = 100;
     private static final List<String> TARGET_PROJECTILES = List.of("ds:dismantle", "ds:dismantle_horizontal", "ds:dismantle_quick", "ds:dismantle_quick2", "ds:wcs", "ds:wcs2");
@@ -278,7 +272,7 @@ public final class Mahoraga {
     private static void regen(Entity e, String which) {
         // run after the damage has been applied (the script reacts to the after-hurt event)
         BfnRuntime.afterTicks(1, () -> {
-            if (!e.isRemoved()) BfnRuntime.runAs(e, REGEN + which);
+            if (!e.isRemoved() && e.isAlive()) BfnRuntime.runAs(e, REGEN + which);
         });
     }
 
@@ -296,13 +290,10 @@ public final class Mahoraga {
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public static void onDamage(LivingDamageEvent ev) {
-        if (!BfnRuntime.isEnabled()) return;
-        LivingEntity e = ev.getEntity();
-        if (e.level().isClientSide || !(e instanceof BfnEntity) || e.getServer() == null || !family(e, "mahoraga")) return;
+    /** entityHurt of the script: called by {@link BfnEntity#hurt} after the damage was taken (the final damage) */
+    static void afterHurt(BfnEntity e, float dmg) {
+        if (!BfnRuntime.isEnabled() || e.level().isClientSide || e.getServer() == null || !family(e, "mahoraga")) return;
         MinecraftServer s = e.getServer();
-        float dmg = ev.getAmount();
         Long exp = PROJECTILE_EXPIRY.get(e.getUUID());
         if (exp != null && now(s) <= exp) {
             double chance = e.getTags().contains("slash_adapted") ? 0.25 : 0.5;
@@ -319,9 +310,9 @@ public final class Mahoraga {
     private static void healthCheck(MinecraftServer s, List<Entity> all) {
         Set<UUID> seen = new HashSet<>();
         for (Entity e : all) {
-            if (!(e instanceof LivingEntity le)) continue;
+            if (!(e instanceof BfnEntity be)) continue;
             seen.add(e.getUUID());
-            double cur = le.getHealth();
+            double cur = be.hp();
             Double prev = LAST_HEALTH.get(e.getUUID());
             if (prev != null && cur < prev) processDamage(s, e, prev - cur);
             LAST_HEALTH.put(e.getUUID(), cur);

@@ -729,6 +729,7 @@ public final class BfnEntity extends Entity {
         if (!commandDamage && src.getDirectEntity() instanceof LivingEntity) knockFrom(src.getDirectEntity().position(), 0.4);
         if (ai != null && src.getEntity() != null) ai.onHurt(d, src.getEntity());
         UiDodge.afterHurt(this, amount);
+        Mahoraga.afterHurt(this, amount);
         if (hp > 0 && isCreature()) level().broadcastEntityEvent(this, (byte) 2);
         if (hp <= 0) die();
         return true;
