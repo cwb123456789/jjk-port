@@ -162,6 +162,28 @@ public final class EngineCg {
         r.state = State.PAUSED;
         ModNet.stopCg(p);
         BfnRuntime.rawFx(p, "X", new double[0], "");
+        // the player leaves the technique: its freezing (input permissions, slowness, levitation, blindness, invisibility) is lifted and, while the
+        // CG is out of the player's hands, the engine's functions are not allowed to put it back (the functions keep counting for the other people)
+        for (String perm : new String[] {"movement", "camera", "lateral_movement", "mount_dismount"}) Perms.set(p, perm, true);
+        for (String eff : LOCKS) {
+            var me = net.minecraftforge.registries.ForgeRegistries.MOB_EFFECTS.getValue(new net.minecraft.resources.ResourceLocation("minecraft", eff));
+            if (me != null) p.removeEffect(me);
+        }
+    }
+
+    /** the effects the functions use to hold a player in place or hide it during a cutscene */
+    private static final java.util.Set<String> LOCKS = java.util.Set.of("slowness", "levitation", "blindness", "invisibility", "nausea", "darkness");
+
+    /** true while the player is out of its CG (咒术替换): movement locks the engine's functions try to apply to it are ignored */
+    public static boolean freed(net.minecraft.world.entity.Entity e) {
+        if (!(e instanceof ServerPlayer p)) return false;
+        Rec r = RECS.get(p.getUUID());
+        return r != null && r.state != State.LIVE && active(p, r);
+    }
+
+    /** {@code effect} of the engine on a freed player: the holding effects are not applied */
+    public static boolean blocksEffect(net.minecraft.world.entity.Entity e, String effect) {
+        return freed(e) && LOCKS.contains(effect);
     }
 
     /** replays the recording from its first tick */

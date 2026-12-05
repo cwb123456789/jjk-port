@@ -425,7 +425,7 @@ public final class McHost implements Host {
             case "inputpermission" -> {
                 if (a.size() >= 4 && a.get(0).equals("set")) {
                     boolean en = a.get(3).equals("enabled");
-                    for (Ent e : eng.select(a.get(1), c)) if (e.handle() instanceof ServerPlayer sp) Perms.set(sp, a.get(2), en);
+                    for (Ent e : eng.select(a.get(1), c)) if (e.handle() instanceof ServerPlayer sp && (en || !EngineCg.freed(sp))) Perms.set(sp, a.get(2), en);
                 }
             }
             default -> {
@@ -590,6 +590,7 @@ public final class McHost implements Host {
             return;
         }
         for (Ent v : victims) {
+            if (c.self() != null && v.handle() == c.self().handle() && EngineCg.freed((Entity) v.handle())) continue;   // the player's own cutscene position lock
             double yw = v.yaw(), pt = v.pitch();
             if (k < a.size() && !a.get(k).equals("true") && !a.get(k).equals("false")) {
                 yw = rel(a.get(k), v.yaw());
@@ -681,6 +682,7 @@ public final class McHost implements Host {
         boolean hide = a.size() > 4 && a.get(4).equals("true");
         int ticks = sec >= 1_000_000 ? -1 : (int) Math.min(Integer.MAX_VALUE / 2.0, Math.max(1, Math.round(sec * 20)));
         for (Ent t : ts) {
+            if (EngineCg.blocksEffect((Entity) t.handle(), effectName(a.get(1)))) continue;
             if (t.handle() instanceof BfnEntity be) be.addEffect(effectName(a.get(1)), ticks, Math.max(0, Math.min(255, amp)));
             if (t.handle() instanceof LivingEntity le) le.addEffect(new MobEffectInstance(me, ticks, Math.max(0, Math.min(255, amp)), false, !hide));
         }
