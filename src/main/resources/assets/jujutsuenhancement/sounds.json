@@ -291,7 +291,7 @@
     "category": "hostile",
     "sounds": [
       {
-        "name": "jujutsuenhancement:bedrock/gojo_mv_hollow2",
+        "name": "jujutsuenhancement:bedrock/gojo_mv_music_hollow2_rp",
         "volume": 1.0
       }
     ]
@@ -483,7 +483,7 @@
     "category": "hostile",
     "sounds": [
       {
-        "name": "jujutsuenhancement:bedrock/gojo_mv_dismantle",
+        "name": "jujutsuenhancement:bedrock/gojo_mv_mob_dismantle_rp",
         "volume": 1.0
       }
     ]
@@ -775,7 +775,7 @@
     "category": "hostile",
     "sounds": [
       {
-        "name": "jujutsuenhancement:bedrock/gojo_mv_eye",
+        "name": "jujutsuenhancement:bedrock/gojo_mv_music_eye_rp",
         "volume": 1.0
       }
     ]
@@ -4993,7 +4993,7 @@
     "category": "hostile",
     "sounds": [
       {
-        "name": "jujutsuenhancement:bedrock/gojo_mv_carving_combo",
+        "name": "jujutsuenhancement:bedrock/gojo_mv_music_carving_combo_rp",
         "volume": 1.0
       }
     ]
