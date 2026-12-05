@@ -125,8 +125,18 @@ public final class Forms {
                 // "ds:what_is_your_type": the chosen answer runs boogie_woogie/women_type<N>
                 if (a >= 0 && a < 8) BfnRuntime.runCommandAs(p, "function boogie_woogie/women_type" + (a + 1));
             }
+            case 4 -> {
+                // "ds:special_missions": the vessel escort or the (not yet written) other missions
+                if (a == 0) BfnRuntime.runCommandAs(p, "function special_mission_vessel");
+                else if (a > 0 && a < 10) BfnRuntime.runCommandAs(p, "function special_mission");
+            }
             default -> { }
         }
+    }
+
+    /** index.js "ds:special_missions": the list of special missions */
+    public static void openSpecialMissions(ServerPlayer p) {
+        send(p, 4, new int[] {0});
     }
 
     /** index.js "ds:what_is_your_type": the question of Todo's technique */

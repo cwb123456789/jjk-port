@@ -31,6 +31,17 @@ final class Shots {
         fire(host, e, type, new Vec3(e.getX() + v.x * 2, e.getY() + 1.5 + v.y * 2, e.getZ() + v.z * 2), v.scale(mult));
     }
 
+    /** index.js ds:light_pole: one pole in front, 3 degrees of spread, speed 7 */
+    static void lightPole(McHost host, Entity e) {
+        Vec3 v = e.getLookAngle();
+        double spread = Math.toRadians(3);
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        double yaw = Math.atan2(v.z, v.x) + (r.nextDouble() - 0.5) * spread;
+        double pitch = Math.asin(v.y) + (r.nextDouble() - 0.5) * spread;
+        Vec3 dir = new Vec3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw));
+        fire(host, e, "ds:light_pole", new Vec3(e.getX() + v.x * 2, e.getY() + 1.5 + v.y * 2, e.getZ() + v.z * 2), dir.scale(7));
+    }
+
     static void worm2(McHost host, Entity e) {
         Vec3 v = e.getLookAngle();
         Vec3 right = norm(new Vec3(v.y * 0 - v.z * 1, v.z * 0 - v.x * 0, v.x * 1 - v.y * 0));   // cross(view, up)

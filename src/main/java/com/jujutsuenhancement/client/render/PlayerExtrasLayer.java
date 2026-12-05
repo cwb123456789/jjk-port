@@ -82,6 +82,7 @@ public final class PlayerExtrasLayer extends RenderLayer<AbstractClientPlayer, P
         }
         var anim = model instanceof AnimPlayerModel am ? am.curAnim : null;
         float time = model instanceof AnimPlayerModel am ? am.curTime : 0;
+        var poser = PlayerCtl.poser(player, anim, time, partialTick);
 
         for (RenderControllers.Layer layer : RenderControllers.layers(prop, d, active, true)) {
             if (layer.geometry() == null || layer.texture() == null || layer.texture().endsWith("textureoff")) continue;
@@ -109,7 +110,7 @@ public final class PlayerExtrasLayer extends RenderLayer<AbstractClientPlayer, P
             } else {
                 rt = RenderType.entityTranslucent(tex);
             }
-            m.renderPlayer(ps, buffer.getBuffer(rt), bright ? LightTexture.FULL_BRIGHT : light, anim, time, frames::get, 1F, 1F, 1F, 1F);
+            m.renderPlayer(ps, buffer.getBuffer(rt), bright ? LightTexture.FULL_BRIGHT : light, poser, frames::get, 1F, 1F, 1F, 1F);
             if (immediate && buffer instanceof MultiBufferSource.BufferSource bs) bs.endBatch(rt);
         }
     }

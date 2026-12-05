@@ -27,7 +27,8 @@ public final class FormScreens {
             case 0 -> mc.setScreen(new StatsScreen(n));
             case 1 -> mc.setScreen(new SettingsScreen(n));
             case 2 -> mc.setScreen(new WheelScreen(n));
-            case 3 -> mc.setScreen(new ListScreen(n.length > 0 ? n[0] : 0));
+            case 3 -> mc.setScreen(new ListScreen(3, n.length > 0 ? n[0] : 0));
+            case 4 -> mc.setScreen(new ListScreen(4, 0));
             default -> { }
         }
     }
@@ -277,25 +278,33 @@ public final class FormScreens {
 
     /** ActionFormData with a title, a body and a column of buttons (index.js "ds:what_is_your_type"); forms by id: 0 = the type question */
     static final class ListScreen extends Screen {
+        private final int kind;
         private final int form;
         private final List<Component> buttons = new ArrayList<>();
         private final Component body;
 
-        ListScreen(int form) {
-            super(Component.translatable("text.women_type.ui"));
+        /** kind 3: Todo's "what is your type" question; kind 4: index.js ds:special_missions (the vessel escort and nine "coming soon") */
+        ListScreen(int kind, int form) {
+            super(Component.translatable(kind == 4 ? "text.special_missions.ui" : "text.women_type.ui"));
+            this.kind = kind;
             this.form = form;
-            this.body = Component.translatable("text.answer_type.ui");
-            for (int i = 1; i <= 8; i++) buttons.add(Component.translatable("text.women_type" + i + ".ui"));
+            this.body = Component.translatable(kind == 4 ? "text.special_missions_select.ui" : "text.answer_type.ui");
+            if (kind == 4) {
+                buttons.add(Component.translatable("text.special_missions_vessel.ui"));
+                for (int i = 0; i < 9; i++) buttons.add(Component.translatable("text.coming_soon.ui"));
+            } else {
+                for (int i = 1; i <= 8; i++) buttons.add(Component.translatable("text.women_type" + i + ".ui"));
+            }
         }
 
         @Override
         protected void init() {
             int bw = 200, x = width / 2 - bw / 2;
-            int top = Math.max(40, height / 2 - 4 * 22 - 10);
+            int top = Math.max(20, height / 2 - buttons.size() * 11 - 10);
             for (int i = 0; i < buttons.size(); i++) {
                 final int idx = i;
                 addRenderableWidget(Button.builder(buttons.get(i), b -> {
-                    ModNet.CHANNEL.sendToServer(new FormResultPacket(3, idx, form));
+                    ModNet.CHANNEL.sendToServer(new FormResultPacket(kind, idx, form));
                     onClose();
                 }).bounds(x, top + 24 + i * 22, bw, 20).build());
             }
@@ -304,7 +313,7 @@ public final class FormScreens {
         @Override
         public void render(GuiGraphics g, int mx, int my, float pt) {
             renderBackground(g);
-            int top = Math.max(40, height / 2 - 4 * 22 - 10);
+            int top = Math.max(20, height / 2 - buttons.size() * 11 - 10);
             g.fill(width / 2 - 108, top - 14, width / 2 + 108, top + 24 + buttons.size() * 22 + 4, 0xC0000000);
             g.drawCenteredString(font, title, width / 2, top - 8, 0xFFFFFF);
             g.drawCenteredString(font, body, width / 2, top + 6, 0xAAAAAA);

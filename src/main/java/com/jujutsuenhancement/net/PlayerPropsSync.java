@@ -80,6 +80,16 @@ public final class PlayerPropsSync {
         } catch (Exception ignored) {
             // no extra models then
         }
+        // the properties the player's animation controllers switch by (player_controllers.json)
+        try (var in = PlayerPropsSync.class.getResourceAsStream("/assets/jujutsuenhancement/bedrock/player_controllers.json")) {
+            if (in != null) {
+                String all = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                Matcher m = Pattern.compile("property:([A-Za-z0-9_]+)").matcher(all);
+                while (m.find()) out.add(m.group(1));
+            }
+        } catch (Exception ignored) {
+            // no controllers then
+        }
         names = new ArrayList<>(out);
         return names;
     }

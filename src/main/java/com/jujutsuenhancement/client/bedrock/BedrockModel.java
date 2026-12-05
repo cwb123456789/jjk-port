@@ -226,11 +226,17 @@ public final class BedrockModel {
      */
     public void renderPlayer(PoseStack ps, VertexConsumer vc, int light, BedrockAnim anim, float time, java.util.function.Function<String, Object[]> frames,
                              float r, float g, float b, float alpha) {
-        for (int i = 0; i < bones.size(); i++) if (bones.get(i).parent < 0) boneP(ps, vc, light, anim, time, frames, i, r, g, b, alpha);
+        renderPlayer(ps, vc, light, anim == null ? null : n -> anim.sample(n, time), frames, r, g, b, alpha);
     }
 
-    private void boneP(PoseStack ps, VertexConsumer vc, int light, BedrockAnim anim, float time, java.util.function.Function<String, Object[]> frames, int idx,
-                       float r, float g, float b, float a) {
+    /** {@code poser}: the pose of a bone by its name (null = rest), e.g. several animations summed */
+    public void renderPlayer(PoseStack ps, VertexConsumer vc, int light, java.util.function.Function<String, BedrockAnim.Pose> poser,
+                             java.util.function.Function<String, Object[]> frames, float r, float g, float b, float alpha) {
+        for (int i = 0; i < bones.size(); i++) if (bones.get(i).parent < 0) boneP(ps, vc, light, poser, frames, i, r, g, b, alpha);
+    }
+
+    private void boneP(PoseStack ps, VertexConsumer vc, int light, java.util.function.Function<String, BedrockAnim.Pose> poser,
+                       java.util.function.Function<String, Object[]> frames, int idx, float r, float g, float b, float a) {
         Bone bo = bones.get(idx);
         Object[] fr = frames.apply(bo.name);
         ps.pushPose();
@@ -238,8 +244,8 @@ public final class BedrockModel {
         if (fr != null) {
             ps.last().pose().set((Matrix4f) fr[0]);
             ps.last().normal().set((Matrix3f) fr[1]);
-        } else if (anim != null) {
-            pose = anim.sample(bo.name, time);
+        } else if (poser != null) {
+            pose = poser.apply(bo.name);
         }
         float px = bo.pivot[0], py = 24 - bo.pivot[1], pz = bo.pivot[2];
         if (pose != null && pose.pos != null) ps.translate(pose.pos[0] / 16F, -pose.pos[1] / 16F, pose.pos[2] / 16F);
@@ -254,7 +260,7 @@ public final class BedrockModel {
         if (pose != null && pose.scale != null) ps.scale(pose.scale[0], pose.scale[1], pose.scale[2]);
         ps.translate(-px / 16F, -py / 16F, -pz / 16F);
         if (!bo.hide) for (Cube c : bo.cubes) cubeP(ps, vc, light, c, r, g, b, a);
-        for (int ch : bo.children) boneP(ps, vc, light, anim, time, frames, ch, r, g, b, a);
+        for (int ch : bo.children) boneP(ps, vc, light, poser, frames, ch, r, g, b, a);
         ps.popPose();
     }
 
