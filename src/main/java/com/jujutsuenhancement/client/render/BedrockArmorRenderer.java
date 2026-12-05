@@ -35,6 +35,7 @@ public final class BedrockArmorRenderer extends GeoArmorRenderer<BedrockArmorIte
     private BedrockArmorRenderer(BedrockArmorModel model, String id) {
         super(model);
         this.armorModel = model;
+        addRenderLayer(new GlintLayer<>(this));
         this.additive = id.startsWith("amberbeast");
         this.blend = id.equals("yuji_hoodie");
     }

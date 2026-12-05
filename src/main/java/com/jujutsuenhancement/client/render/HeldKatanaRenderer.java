@@ -28,6 +28,7 @@ public final class HeldKatanaRenderer extends GeoArmorRenderer<KatanaItem> {
             @Override public ResourceLocation getTextureResource(KatanaItem i) { return texture; }
             @Override public ResourceLocation getAnimationResource(KatanaItem i) { return animation; }
         });
+        addRenderLayer(new GlintLayer<>(this));
     }
 
     @Override

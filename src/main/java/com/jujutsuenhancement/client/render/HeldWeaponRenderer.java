@@ -50,6 +50,7 @@ public final class HeldWeaponRenderer extends GeoArmorRenderer<BedrockWeaponItem
             @Override public ResourceLocation getTextureResource(BedrockWeaponItem i) { return texture; }
             @Override public ResourceLocation getAnimationResource(BedrockWeaponItem i) { return animation; }
         });
+        addRenderLayer(new GlintLayer<>(this));
         this.material = id.equals("executioners_sword") ? 1 : id.equals("beru_daggers") || id.equals("mountain_buster") ? 2 : 0;
     }
 
