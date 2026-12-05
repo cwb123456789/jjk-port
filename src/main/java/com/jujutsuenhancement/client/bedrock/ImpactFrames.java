@@ -73,10 +73,10 @@ public final class ImpactFrames {
     }
 
     private static ResourceLocation texture(int codepoint) {
-        if (codepoint < 0xE300 || codepoint > 0xE3FF) return null;
+        if ((codepoint < 0xE300 || codepoint > 0xE3FF) && (codepoint < 0xF300 || codepoint > 0xF3FF)) return null;
         if (TEXTURES.containsKey(codepoint)) return TEXTURES.get(codepoint);
         ResourceLocation rl = new ResourceLocation(JujutsuEnhancement.MODID,
-                String.format("textures/bedrock/glyph/e3%02x.png", codepoint & 0xFF));
+                String.format("textures/bedrock/glyph/%02x%02x.png", codepoint >> 8, codepoint & 0xFF));
         if (Minecraft.getInstance().getResourceManager().getResource(rl).isEmpty()) rl = null;
         TEXTURES.put(codepoint, rl);
         return rl;

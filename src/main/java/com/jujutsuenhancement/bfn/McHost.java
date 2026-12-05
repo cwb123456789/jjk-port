@@ -338,7 +338,7 @@ public final class McHost implements Host {
     private static int glyph(String text) {
         for (int i = 0; i < text.length(); i++) {
             char ch = text.charAt(i);
-            if (ch >= 0xE300 && ch <= 0xE3FF) return ch;
+            if ((ch >= 0xE300 && ch <= 0xE3FF) || (ch >= 0xF300 && ch <= 0xF3FF)) return ch;
         }
         return 0;
     }
