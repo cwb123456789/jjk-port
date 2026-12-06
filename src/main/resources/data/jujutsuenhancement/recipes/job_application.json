@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "jujutsuenhancement:reset_ticket"
+    },
+    "G": {
+      "item": "jujutsuenhancement:divine_gold_block"
+    },
+    "U": {
+      "item": "jujutsuenhancement:unobtanium_block"
+    }
+  },
+  "pattern": [
+    "URG",
+    "RRR",
+    "GRU"
+  ],
+  "result": {
+    "item": "jujutsuenhancement:job_application",
+    "count": 1
+  }
+}

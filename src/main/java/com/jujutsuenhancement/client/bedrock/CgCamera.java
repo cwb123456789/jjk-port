@@ -106,12 +106,35 @@ public final class CgCamera {
     }
 
     public static void clear() {
-        if (!owned) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) mc.setCameraEntity(mc.player);
-        if (savedType != null) mc.options.setCameraType(savedType);
-        owned = false;
-        owner = null;
+        if (owned) {
+            if (mc.player != null) mc.setCameraEntity(mc.player);
+            if (savedType != null) mc.options.setCameraType(savedType);
+            owned = false;
+            owner = null;
+        }
+        if (presetSaved != null) {
+            mc.options.setCameraType(presetSaved);
+            presetSaved = null;
+        }
+    }
+
+    /** The camera before a preset camera (minecraft:third_person ...) took over; {@code camera clear} restores it. */
+    private static CameraType presetSaved;
+
+    /** {@code camera <player> set minecraft:<preset>}: 0 first_person, 1 third_person, 2 third_person_front, 3 follow_orbit (a third person view here). */
+    public static void preset(int kind) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        if (owned) {
+            mc.setCameraEntity(mc.player);
+            owned = false;
+            owner = null;
+            if (presetSaved == null) presetSaved = savedType;
+        } else if (presetSaved == null) {
+            presetSaved = mc.options.getCameraType();
+        }
+        mc.options.setCameraType(kind == 2 ? CameraType.THIRD_PERSON_FRONT : kind == 1 || kind == 3 ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
     }
 
     private static void acquire(Minecraft mc, Entity e) {

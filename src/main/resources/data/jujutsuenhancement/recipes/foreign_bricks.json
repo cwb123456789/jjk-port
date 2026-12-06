@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "jujutsuenhancement:unobtanium_ingot"
+    }
+  },
+  "pattern": [
+    "BB",
+    "BB"
+  ],
+  "result": {
+    "item": "jujutsuenhancement:foreign_bricks",
+    "count": 16
+  }
+}

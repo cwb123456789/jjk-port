@@ -32,6 +32,7 @@ public final class OnceFx {
             case "F" -> MoveFx.fade(d[0], d[1], d[2], (int) d[3], (int) d[4], (int) d[5]);
             case "C" -> CgCamera.setAbs(d[0], s, d[1], d[2], d[3], d[4], d[5]);
             case "X" -> CgCamera.clear();
+            case "P" -> CgCamera.preset((int) d[0]);
             case "I" -> {
                 if ((int) d[0] == 0) ImpactFrames.clear();
                 else ImpactFrames.show((int) d[0]);

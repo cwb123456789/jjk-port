@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "jujutsuenhancement:mysterious_ring"
+    },
+    "O": {
+      "item": "jujutsuenhancement:origin_orb"
+    },
+    "T": {
+      "item": "jujutsuenhancement:mysterious_tablet"
+    },
+    "S": {
+      "item": "jujutsuenhancement:mysterious_shard"
+    }
+  },
+  "pattern": [
+    "SRS",
+    "ROR",
+    "STS"
+  ],
+  "result": {
+    "item": "jujutsuenhancement:mysterious_artifact_spawn_egg",
+    "count": 1
+  }
+}

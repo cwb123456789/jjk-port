@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:iron_nugget"
+    },
+    "B": {
+      "item": "minecraft:copper_ingot"
+    },
+    "X": {
+      "item": "minecraft:gunpowder"
+    }
+  },
+  "pattern": [
+    " A ",
+    " B ",
+    " X "
+  ],
+  "result": {
+    "item": "jujutsuenhancement:9mm_ammo",
+    "count": 16
+  }
+}

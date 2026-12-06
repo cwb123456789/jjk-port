@@ -487,6 +487,19 @@ public final class McHost implements Host {
             }
             case "set" -> {
                 // set minecraft:free [ease <seconds> <type>] [pos <x y z>] [facing <x y z> | rot <pitch> <yaw>]
+                // or a preset: minecraft:first_person / third_person / third_person_front / follow_orbit
+                if (a.size() < 3) return;
+                if (!a.get(2).equals("minecraft:free")) {
+                    int kind = switch (a.get(2)) {
+                        case "minecraft:first_person" -> 0;
+                        case "minecraft:third_person" -> 1;
+                        case "minecraft:third_person_front" -> 2;
+                        case "minecraft:follow_orbit" -> 3;
+                        default -> -1;
+                    };
+                    if (kind >= 0) for (ServerPlayer sp : who) send(sp, "P", new double[] {kind}, "");
+                    return;
+                }
                 int i = 3;
                 double ease = 0;
                 String easeName = "linear";

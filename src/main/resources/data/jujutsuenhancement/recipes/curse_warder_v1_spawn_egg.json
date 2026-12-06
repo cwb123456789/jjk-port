@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "minecraft:stick"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    },
+    "C": {
+      "item": "jujutsuenhancement:cursed_object_v1"
+    },
+    "B": {
+      "item": "jujutsuenhancement:grade3_seal"
+    }
+  },
+  "pattern": [
+    "BGC",
+    " T ",
+    "STS"
+  ],
+  "result": {
+    "item": "jujutsuenhancement:curse_warder_v1_spawn_egg",
+    "count": 1
+  }
+}

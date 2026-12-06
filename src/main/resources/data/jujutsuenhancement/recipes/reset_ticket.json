@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "jujutsuenhancement:starplasma_ingot"
+    },
+    "G": {
+      "item": "jujutsuenhancement:divine_gold_block"
+    },
+    "U": {
+      "item": "jujutsuenhancement:unobtanium_block"
+    },
+    "A": {
+      "item": "jujutsuenhancement:atomic_crystal"
+    },
+    "C": {
+      "item": "jujutsuenhancement:sukuna_finger"
+    }
+  },
+  "pattern": [
+    "GUG",
+    "ASC",
+    "GUG"
+  ],
+  "result": {
+    "item": "jujutsuenhancement:reset_ticket",
+    "count": 1
+  }
+}

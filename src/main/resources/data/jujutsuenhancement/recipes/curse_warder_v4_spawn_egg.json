@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "item": "minecraft:stick"
+    },
+    "G": {
+      "item": "jujutsuenhancement:sukuna_finger"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    },
+    "C": {
+      "item": "jujutsuenhancement:cursed_object_v4"
+    },
+    "B": {
+      "item": "jujutsuenhancement:special_grade_seal"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    }
+  },
+  "pattern": [
+    "CGC",
+    "BTB",
+    "SNS"
+  ],
+  "result": {
+    "item": "jujutsuenhancement:curse_warder_v4_spawn_egg",
+    "count": 1
+  }
+}

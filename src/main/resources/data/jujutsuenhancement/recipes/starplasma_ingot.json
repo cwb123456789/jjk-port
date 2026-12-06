@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:nether_star"
+    },
+    "C": {
+      "item": "jujutsuenhancement:sukuna_finger"
+    },
+    "R": {
+      "item": "jujutsuenhancement:cursed_object_v4"
+    }
+  },
+  "pattern": [
+    "RBR",
+    "BCB",
+    "RBR"
+  ],
+  "result": {
+    "item": "jujutsuenhancement:starplasma_ingot",
+    "count": 1
+  }
+}

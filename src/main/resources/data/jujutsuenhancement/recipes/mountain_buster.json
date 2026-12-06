@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "jujutsuenhancement:atomic_crystal"
+    },
+    "B": {
+      "item": "minecraft:beacon"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "pattern": [
+    "BNR",
+    "NCN",
+    "RNR"
+  ],
+  "result": {
+    "item": "jujutsuenhancement:mountain_buster",
+    "count": 1
+  }
+}
