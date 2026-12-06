@@ -74,6 +74,24 @@ public final class ParticleDef {
     public double[][] tintColors = new double[0][];
     public Molang.Expr[] tintExpr;
 
+    // collision with blocks (minecraft:particle_motion_collision) and a position set by expressions (particle_motion_parametric)
+    public boolean collide;
+    public double collisionRadius = 0.1;
+    public double restitution;
+    public double collisionDrag;
+    public boolean expireOnContact;
+    public Molang.Expr[] paramPos;
+    public Molang.Expr[] paramDir;
+
+    // lifetime events: the effects a particle starts when it is created, at given ages and when it expires
+    /** event name -> the particle effects it starts (a {@code sequence} is flattened) */
+    public final Map<String, List<String>> events = new java.util.HashMap<>();
+    public final List<String> creationEvents = new ArrayList<>();
+    public final List<String> expirationEvents = new ArrayList<>();
+    /** timeline stops sorted by age: {age, index into timelineEvents} */
+    public double[] timelineAges = new double[0];
+    public List<List<String>> timelineEvents = new ArrayList<>();
+
     private static Molang.Expr[] zero3() {
         return new Molang.Expr[] {Molang.constant(0), Molang.constant(0), Molang.constant(0)};
     }
@@ -184,6 +202,45 @@ public final class ParticleDef {
             d.drag = expr(o.get("linear_drag_coefficient"), d.drag);
         }
 
+        o = c.getAsJsonObject("minecraft:particle_motion_collision");
+        if (o != null) {
+            d.collide = true;
+            d.collisionRadius = num(o.get("collision_radius"), 0.1);
+            d.restitution = num(o.get("coefficient_of_restitution"), 0);
+            d.collisionDrag = num(o.get("collision_drag"), 0);
+            d.expireOnContact = o.has("expire_on_contact") && o.get("expire_on_contact").getAsBoolean();
+        }
+        o = c.getAsJsonObject("minecraft:particle_motion_parametric");
+        if (o != null) {
+            d.paramPos = exprN(o.get("relative_position"), 3, null);
+            d.paramDir = exprN(o.get("direction"), 3, null);
+        }
+        JsonObject evs = pe.getAsJsonObject("events");
+        if (evs != null) {
+            for (Map.Entry<String, JsonElement> en : evs.entrySet()) {
+                List<String> effects = new ArrayList<>();
+                collectEffects(en.getValue(), effects);
+                d.events.put(en.getKey(), effects);
+            }
+        }
+        o = c.getAsJsonObject("minecraft:particle_lifetime_events");
+        if (o != null) {
+            names(o.get("creation_event"), d.creationEvents);
+            names(o.get("expiration_event"), d.expirationEvents);
+            JsonElement tl = o.get("timeline");
+            if (tl != null && tl.isJsonObject()) {
+                List<Map.Entry<String, JsonElement>> stops = new ArrayList<>(tl.getAsJsonObject().entrySet());
+                stops.sort((x, y) -> Double.compare(Double.parseDouble(x.getKey()), Double.parseDouble(y.getKey())));
+                d.timelineAges = new double[stops.size()];
+                for (int i = 0; i < stops.size(); i++) {
+                    d.timelineAges[i] = Double.parseDouble(stops.get(i).getKey());
+                    List<String> l = new ArrayList<>();
+                    names(stops.get(i).getValue(), l);
+                    d.timelineEvents.add(l);
+                }
+            }
+        }
+
         o = c.getAsJsonObject("minecraft:particle_appearance_billboard");
         if (o != null) {
             d.size = exprN(o.get("size"), 2, d.size);
@@ -269,6 +326,22 @@ public final class ParticleDef {
             }
         }
         return d;
+    }
+
+    private static void names(JsonElement e, List<String> out) {
+        if (e == null) return;
+        if (e.isJsonPrimitive()) out.add(e.getAsString());
+        else if (e.isJsonArray()) for (JsonElement x : e.getAsJsonArray()) names(x, out);
+    }
+
+    /** the particle effects of an event ({@code particle_effect}, or a {@code sequence} of them) */
+    private static void collectEffects(JsonElement ev, List<String> out) {
+        if (ev == null || !ev.isJsonObject()) return;
+        JsonObject o = ev.getAsJsonObject();
+        JsonObject pf = o.getAsJsonObject("particle_effect");
+        if (pf != null && pf.has("effect")) out.add(pf.get("effect").getAsString());
+        JsonElement seq = o.get("sequence");
+        if (seq != null && seq.isJsonArray()) for (JsonElement x : seq.getAsJsonArray()) collectEffects(x, out);
     }
 
     /** Writes the tint for the given particle state into {@code out} (r, g, b, a). */

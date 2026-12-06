@@ -59,6 +59,8 @@ public final class ParticleSim {
         double age, life;
         double rot, rotRate;
         final double[] rnd = new double[4];
+        /** next stop of the definition's lifetime timeline */
+        int nextStop;
     }
 
     /** Receives finished quads in scene space. {@code c} holds four corners (12 numbers), counter-clockwise from the viewer. */
@@ -69,6 +71,8 @@ public final class ParticleSim {
 
     private static final Molang.Ctx BILL_CTX = new Molang.Ctx();
     private final List<Emitter> emitters = new ArrayList<>();
+    /** emitters started by lifetime events during a step; they join the others after it */
+    private final List<Emitter> started = new ArrayList<>();
     private final List<Particle> particles = new ArrayList<>();
     private final Molang.Ctx ctx = new Molang.Ctx();
     private final double[] tint = new double[4];
@@ -87,7 +91,19 @@ public final class ParticleSim {
         return !particles.isEmpty() || !emitters.isEmpty();
     }
 
+    /** particles with a {@code particle_motion_collision} component stop at blocks (the simulation's coordinates are the world's) */
+    public boolean collide;
+
+    private static boolean solidAt(double x, double y, double z) {
+        net.minecraft.client.multiplayer.ClientLevel lv = net.minecraft.client.Minecraft.getInstance().level;
+        if (lv == null) return false;
+        net.minecraft.core.BlockPos bp = net.minecraft.core.BlockPos.containing(x, y, z);
+        net.minecraft.world.level.block.state.BlockState st = lv.getBlockState(bp);
+        return !st.isAir() && st.isCollisionShapeFullBlock(lv, bp);
+    }
+
     public void clear() {
+        started.clear();
         emitters.clear();
         particles.clear();
     }
@@ -225,6 +241,21 @@ public final class ParticleSim {
         p.rotRate = d.spinRate.eval(ctx);
         particles.add(p);
         e.alive++;
+        fire(p, d.creationEvents);
+    }
+
+    /** the effects of lifetime events: new emitters at the particle's place (turned like its emitter) */
+    private void fire(Particle p, List<String> names) {
+        if (names.isEmpty() || emitters.size() + started.size() > 6000) return;
+        double yaw = Math.toDegrees(Math.atan2(p.em.esy, p.em.ecy));
+        for (String n : names) {
+            List<String> effects = p.def.events.get(n);
+            if (effects == null) continue;
+            for (String eff : effects) {
+                ParticleDef child = BedrockAssets.get(eff.contains(":") ? eff.substring(eff.indexOf(':') + 1) : eff);
+                if (child != null) started.add(new Emitter(child, p.x, p.y, p.z, yaw));
+            }
+        }
     }
 
     /** Advance every emitter and particle by {@code dt} seconds. */
@@ -286,9 +317,37 @@ public final class ParticleSim {
             p.vx += (ax - drag * p.vx) * dt;
             p.vy += (ay - drag * p.vy) * dt;
             p.vz += (az - drag * p.vz) * dt;
+            double ox = p.x, oy = p.y, oz = p.z;
             p.x += p.vx * dt;
             p.y += p.vy * dt;
             p.z += p.vz * dt;
+            if (collide && d.collide) {
+                // particle_motion_collision: a block in the way stops (restitution bounces) the particle on that axis
+                double rad = d.collisionRadius;
+                boolean hit = false;
+                if (p.vx != 0 && solidAt(p.x + Math.signum(p.vx) * rad, oy, oz)) { p.x = ox; p.vx *= -d.restitution; hit = true; }
+                if (p.vy != 0 && solidAt(p.x, p.y + Math.signum(p.vy) * rad, oz)) { p.y = oy; p.vy *= -d.restitution; hit = true; }
+                if (p.vz != 0 && solidAt(p.x, p.y, p.z + Math.signum(p.vz) * rad)) { p.z = oz; p.vz *= -d.restitution; hit = true; }
+                if (hit) {
+                    double f = Math.max(0, 1 - d.collisionDrag * dt);
+                    p.vx *= f;
+                    p.vy *= f;
+                    p.vz *= f;
+                    if (d.expireOnContact) p.life = Math.min(p.life, p.age);
+                }
+            }
+            if (d.paramPos != null) {
+                double lx = d.paramPos[0].eval(ctx), ly = d.paramPos[1].eval(ctx), lz = d.paramPos[2].eval(ctx);
+                p.x = p.em.x + lx * p.em.cy - lz * p.em.sy;
+                p.y = p.em.y + ly;
+                p.z = p.em.z + lx * p.em.sy + lz * p.em.cy;
+                if (d.paramDir != null) {
+                    double[] n = normalize(d.paramDir[0].eval(ctx), d.paramDir[1].eval(ctx), d.paramDir[2].eval(ctx));
+                    p.dx = n[0];
+                    p.dy = n[1];
+                    p.dz = n[2];
+                }
+            }
             if (d.localPosition) {
                 p.x += p.em.mx;
                 p.y += p.em.my;
@@ -296,11 +355,17 @@ public final class ParticleSim {
             }
             p.rot += p.rotRate * dt;
             p.age += dt;
+            while (p.nextStop < d.timelineAges.length && d.timelineAges[p.nextStop] <= p.age && d.timelineAges[p.nextStop] <= p.life) {
+                fire(p, d.timelineEvents.get(p.nextStop++));
+            }
             if (p.age >= p.life) {
+                fire(p, d.expirationEvents);
                 p.em.alive--;
                 it.remove();
             }
         }
+        emitters.addAll(started);
+        started.clear();
         emitters.removeIf(e -> e.age >= e.lifetime && e.alive <= 0 && (!e.def.instant || e.burstDone));
     }
 
