@@ -3,9 +3,9 @@
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$jars = Get-ChildItem $dir -Filter 'jujutsuenhancement-*.jar' | Where-Object { $_.Name -notmatch 'merged' }
-$main = $jars | Where-Object { $_.Name -notmatch '-(assets\d+|skin)\.jar$' } | Select-Object -First 1
-if (-not $main) { Write-Host '找不到主模组 jar（jujutsuenhancement-0.1.0.jar）'; exit 1 }
+$jars = Get-ChildItem $dir -Filter '*.jar' | Where-Object { ($_.Name -like 'jujutsuenhancement-*' -or $_.Name -like '咒术觉醒-*') -and $_.Name -notmatch 'merged|合成' }
+$main = $jars | Where-Object { $_.Name -notmatch '-(assets\d+|skin)\.jar$' -and $_.Name -notmatch '资源包|皮肤' } | Select-Object -First 1
+if (-not $main) { Write-Host '找不到主模组 jar（咒术觉醒-主包.jar）'; exit 1 }
 $others = $jars | Where-Object { $_.FullName -ne $main.FullName }
 $out = Join-Path $dir 'jujutsuenhancement-merged.jar'
 Copy-Item $main.FullName $out -Force
