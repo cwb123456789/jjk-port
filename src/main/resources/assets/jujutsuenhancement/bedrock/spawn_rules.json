@@ -1,0 +1,483 @@
+[
+ {
+  "id": "ds:anomaly",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": true,
+    "underwater": false,
+    "min": 0,
+    "max": 12,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   },
+   {
+    "surface": false,
+    "underground": true,
+    "underwater": false,
+    "min": 0,
+    "max": 10,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:bean",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": false,
+    "underground": true,
+    "underwater": false,
+    "min": 0,
+    "max": 10,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   },
+   {
+    "surface": true,
+    "underground": true,
+    "underwater": false,
+    "min": 0,
+    "max": 12,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:brute4",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 7,
+    "weight": 2,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:brute3",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 7,
+    "weight": 2,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:brute2",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 7,
+    "weight": 2,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:brute",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 7,
+    "weight": 2,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:faceless_sorcerer",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:flyhead4",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 2,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:flyhead3",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 2,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:flyhead2",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 2,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:flyhead",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 2,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:gremlin_curse1",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": true,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:hair_curse",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": true,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:kiss_fish",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:leech_curse",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": true,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:lizard_curse",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 7,
+    "weight": 1.5,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:longshroom_curse",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 10,
+    "weight": 1.5,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:mouth_curse",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 12,
+    "weight": 2,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:mushroom_curse_big",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:mushroom_curse",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 2,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:ray",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:sharko",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "beach"
+   }
+  ]
+ },
+ {
+  "id": "ds:snail_curse",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:sorcerer_male_grade2",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:sorcerer_female_grade2",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1,
+    "herdMin": 1,
+    "herdMax": 1,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:sorcerer_female",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1.5,
+    "herdMin": 1,
+    "herdMax": 2,
+    "biome": "monster"
+   }
+  ]
+ },
+ {
+  "id": "ds:sorcerer_male",
+  "pop": "monster",
+  "conds": [
+   {
+    "surface": true,
+    "underground": false,
+    "underwater": false,
+    "min": 0,
+    "max": 15,
+    "weight": 1.5,
+    "herdMin": 1,
+    "herdMax": 2,
+    "biome": "monster"
+   }
+  ]
+ }
+]
