@@ -181,6 +181,17 @@ public final class BfnEntity extends Entity {
         return NetworkHooks.getEntitySpawningPacket(this);
     }
 
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (!level().isClientSide) BfnBoss.clear(this);
+        super.remove(reason);
+    }
+
+    @Override
+    protected net.minecraft.network.chat.Component getTypeName() {
+        return net.minecraft.network.chat.Component.translatableWithFallback("entity." + bid() + ".name", bid());
+    }
+
     // ---------------------------------------------------------------------------------------------------------------- tick
 
     @Override
@@ -189,6 +200,7 @@ public final class BfnEntity extends Entity {
         if (hurtTicks > 0) hurtTicks--;
         if (deathTicks > 0) {
             // the fall of a dead creature (vanilla death): it topples over for a second, then it is gone in a puff
+            if (!level().isClientSide && deathTicks == 1) BfnBoss.clear(this);
             deathTicks++;
             if (!level().isClientSide) {
                 if (deathTicks >= 21) {
@@ -207,6 +219,7 @@ public final class BfnEntity extends Entity {
             return;
         }
         age++;
+        if (age % 2 == 0) BfnBoss.tick(this, d);
         UiDodge.tick(this);
         boolean b2 = getTags().contains("self_blind2");
         if (b2 != entityData.get(BLIND2)) entityData.set(BLIND2, b2);
