@@ -179,6 +179,7 @@ tasks.named('jar', Jar).configure {
     includeEmptyDirs = false
     manifest {
         attributes([
+                'Automatic-Module-Name'   : 'jujutsuenhancement.main', // else Forge derives it from the file name (fails for Chinese names)
                 'Specification-Title'     : mod_id,
                 'Specification-Vendor'    : mod_authors,
                 'Specification-Version'   : '1', // We are version 1 of ourselves

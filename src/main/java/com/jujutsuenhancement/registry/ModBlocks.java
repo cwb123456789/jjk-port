@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -79,17 +80,19 @@ public final class ModBlocks {
         // seconds_to_destroy is the time with the bare hand, Java's hardness is that time / 1.5
         if (unbreakable) p.strength(-1.0F, 3600000.0F);
         else p.strength((float) (seconds / 1.5), resist);
-        Block block;
+        // Forge only allows creating a Block while the registry is open: build it inside the register supplier
+        final Supplier<Block> make;
         if (geo == null) {
-            block = new BedrockBlock(p, tags, dampen);
+            make = () -> new BedrockBlock(p, tags, dampen);
         } else {
             double x = 8 + b.get(0).getAsDouble(), y = b.get(1).getAsDouble(), z = 8 + b.get(2).getAsDouble();
             VoxelShape shape = Shapes.box(x / 16, y / 16, z / 16, (x + b.get(3).getAsDouble()) / 16, (y + b.get(4).getAsDouble()) / 16,
                     (z + b.get(5).getAsDouble()) / 16);
-            block = new ModelBlock(p.noOcclusion(), shape, dampen, o.get("flammable").getAsBoolean());
+            boolean flam = o.get("flammable").getAsBoolean();
+            make = () -> new ModelBlock(p.noOcclusion(), shape, dampen, flam);
         }
         ROWS.put(id, new Row(id, geo, o.get("render").getAsString(), o.get("flammable").getAsBoolean()));
-        REGISTERED.put(id, BLOCKS.register(id, () -> block));
+        REGISTERED.put(id, BLOCKS.register(id, make));
     }
 
     /** the one block entity type of every block with a geometry */

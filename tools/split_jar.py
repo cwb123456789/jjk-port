@@ -51,12 +51,14 @@ def main(src, out, limit_mb=22.0):
     for n, (size, infos) in enumerate(parts, 1):
         name = '%s-assets%d.jar' % (stem, n)
         with zipfile.ZipFile(os.path.join(out, name), 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+            z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\r\nAutomatic-Module-Name: jujutsuenhancement.assets%d\r\n\r\n' % n)
             z.writestr('META-INF/mods.toml', TOML % ('jujutsuenhancement_assets%d' % n, n))
             z.writestr('pack.mcmeta', '{"pack":{"description":"Jujutsu Enhancement assets","pack_format":15}}')
             for i in infos:
                 z.writestr(i.filename, zin.read(i.filename))
     if skin:
         with zipfile.ZipFile(os.path.join(out, stem + '-skin.jar'), 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\r\nAutomatic-Module-Name: jujutsuenhancement.skin\r\n\r\n')
             toml = (TOML % ('jujutsuenhancement_skin', 0)).replace('assets 0', 'skin add-on').replace(
                 'Assets of Jujutsu Enhancement (sounds / textures)', 'Skin / outfit add-on of Jujutsu Enhancement')
             z.writestr('META-INF/mods.toml', toml)
