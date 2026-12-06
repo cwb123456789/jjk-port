@@ -43,6 +43,16 @@ final class CoreLoops {
             sc.set("Mode", "one", 1);
             sc.set("Mode", "menuoff", 1);
         }
+        // belt and braces: the opening menu has no screen here, so end it directly for anyone still in it (do not wait for the
+        // Mode score rule above; a player stuck in it sees only black with the menu's title glyphs and cannot act)
+        java.util.List<ServerPlayer> inMenu = null;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (p.getTags().contains("menu")) {
+                if (inMenu == null) inMenu = new java.util.ArrayList<>();
+                inMenu.add(p);
+            }
+        }
+        if (inMenu != null) for (ServerPlayer p : inMenu) BfnRuntime.runAs(p, "function menu_end");
         if (tick % 10 == 0) Poles.tick(host, server);
         boolean regen = ++regenTick >= 60;
         if (regen) regenTick = 0;
