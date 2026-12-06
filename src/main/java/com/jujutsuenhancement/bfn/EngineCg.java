@@ -73,7 +73,7 @@ public final class EngineCg {
     }
 
     private static boolean cutsceneOp(String op) {
-        return op.equals("C") || op.equals("P") || op.equals("F") || op.equals("X") || op.equals("K") || op.equals("I");
+        return op.equals("C") || op.equals("CV") || op.equals("F") || op.equals("X") || op.equals("K") || op.equals("I");
     }
 
     /**
@@ -81,7 +81,7 @@ public final class EngineCg {
      * shots, fades, shakes and impact frames are held back).
      */
     public static boolean onSend(ServerPlayer p, String op, double[] d, String s) {
-        boolean cam = op.equals("C") || op.equals("P");
+        boolean cam = op.equals("C") || op.equals("CV");
         Rec r = rec(p, false);
         if (r != null && r.liveOver && cam) {
             // the held-back CG is over and a new one begins

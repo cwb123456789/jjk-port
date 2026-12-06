@@ -497,7 +497,7 @@ public final class McHost implements Host {
                         case "minecraft:follow_orbit" -> 3;
                         default -> -1;
                     };
-                    if (kind >= 0) for (ServerPlayer sp : who) send(sp, "P", new double[] {kind}, "");
+                    if (kind >= 0) for (ServerPlayer sp : who) send(sp, "CV", new double[] {kind}, "");
                     return;
                 }
                 int i = 3;
