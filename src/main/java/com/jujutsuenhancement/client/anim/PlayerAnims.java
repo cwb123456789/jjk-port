@@ -46,7 +46,11 @@ public final class PlayerAnims {
                 try (Reader r = res.get().openAsReader()) {
                     JsonObject root = JsonParser.parseReader(r).getAsJsonObject();
                     for (Map.Entry<String, JsonElement> e : root.entrySet()) {
-                        out.put(e.getKey(), new BedrockAnim(e.getKey(), e.getValue().getAsJsonObject()));
+                        try {
+                            out.put(e.getKey(), new BedrockAnim(e.getKey(), e.getValue().getAsJsonObject()));
+                        } catch (RuntimeException ex) {
+                            com.mojang.logging.LogUtils.getLogger().warn("animation {} could not be read: {}", e.getKey(), ex.toString());
+                        }
                     }
                 }
             }
@@ -91,7 +95,12 @@ public final class PlayerAnims {
             JsonObject g = read("bedrock/anims/" + group + ".json");
             if (g != null) {
                 for (Map.Entry<String, JsonElement> e : g.entrySet()) {
-                    if (index.get(e.getKey()) != null) LAZY.put(e.getKey(), new BedrockAnim(e.getKey(), e.getValue().getAsJsonObject()));
+                    if (index.get(e.getKey()) == null || !e.getValue().isJsonObject()) continue;
+                    try {
+                        LAZY.put(e.getKey(), new BedrockAnim(e.getKey(), e.getValue().getAsJsonObject()));
+                    } catch (RuntimeException ex) {
+                        com.mojang.logging.LogUtils.getLogger().warn("animation {} could not be read: {}", e.getKey(), ex.toString());
+                    }
                 }
             }
             return LAZY.get(id);

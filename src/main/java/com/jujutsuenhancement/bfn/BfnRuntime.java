@@ -246,6 +246,29 @@ public final class BfnRuntime {
                     c.getSource().sendSuccess(() -> Component.literal("基岩命令引擎: " + m + cost), false);
                     return 1;
                 }))
+                .then(Commands.literal("why").executes(c -> {
+                    // one block that shows what keeps the caller from acting: tags, non-zero scores, effects, engine state
+                    var player = c.getSource().getPlayerOrException();
+                    StringBuilder sb = new StringBuilder("引擎:" + (enabled ? "开" : "关") + " 版本:创造=" + player.isCreative());
+                    sb.append("\n标签: ").append(String.join(",", new java.util.TreeSet<>(player.getTags())));
+                    if (host != null) {
+                        String key = new McEnt(player, McHost.dimOf(player.level())).key();
+                        sb.append("\n分数:");
+                        java.util.TreeMap<String, Integer> nz = new java.util.TreeMap<>();
+                        for (String o : host.scores().objectiveNames()) {
+                            Integer v = host.scores().get(o, key);
+                            if (v != null && v != 0) nz.put(o, v);
+                        }
+                        for (var en : nz.entrySet()) sb.append(" ").append(en.getKey()).append("=").append(en.getValue());
+                    }
+                    sb.append("\n效果:");
+                    for (var ef : player.getActiveEffects()) sb.append(" ").append(ef.getEffect().getDescriptionId().replace("effect.minecraft.", "")).append("x").append(ef.getAmplifier()).append("/").append(ef.getDuration() / 20).append("s");
+                    sb.append("\n手持: ").append(bedrockItem(player.getMainHandItem()));
+                    String out = sb.toString();
+                    LOGGER.info("[bfn why]\n{}", out);
+                    c.getSource().sendSuccess(() -> Component.literal(out), false);
+                    return 1;
+                }))
                 .then(Commands.literal("missing").executes(c -> {
                     if (host == null) return 0;
                     StringBuilder sb = new StringBuilder("未支持:");

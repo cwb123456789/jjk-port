@@ -77,12 +77,17 @@ public final class BedrockAnim {
                 && json.get("loop").getAsBoolean();
         if (json.has("bones")) {
             for (Map.Entry<String, JsonElement> e : json.getAsJsonObject("bones").entrySet()) {
-                BoneTracks bt = new BoneTracks();
-                JsonObject o = e.getValue().getAsJsonObject();
-                bt.rot = track(o.get("rotation"));
-                bt.pos = track(o.get("position"));
-                bt.scale = track(o.get("scale"));
-                bones.put(e.getKey(), bt);
+                try {
+                    if (!e.getValue().isJsonObject()) continue;
+                    BoneTracks bt = new BoneTracks();
+                    JsonObject o = e.getValue().getAsJsonObject();
+                    bt.rot = track(o.get("rotation"));
+                    bt.pos = track(o.get("position"));
+                    bt.scale = track(o.get("scale"));
+                    bones.put(e.getKey(), bt);
+                } catch (RuntimeException ex) {
+                    // a bone the reader cannot understand is left out; it must never take the game down
+                }
             }
         }
         readEvents(json, "particle_effects", false);
@@ -110,15 +115,47 @@ public final class BedrockAnim {
         events.add(new Event(time, o.get("effect").getAsString(), o.has("locator") ? o.get("locator").getAsString() : null, sound));
     }
 
+    /** a number, or a Molang string evaluated once (the query.* inputs read as 0), 0 when it cannot be read */
+    private static float num(JsonElement e) {
+        try {
+            if (e == null || e.isJsonNull() || !e.isJsonPrimitive()) return 0;
+            com.google.gson.JsonPrimitive p = e.getAsJsonPrimitive();
+            if (p.isNumber()) return p.getAsFloat();
+            if (p.isBoolean()) return p.getAsBoolean() ? 1 : 0;
+            String s = p.getAsString().trim();
+            try {
+                return Float.parseFloat(s);
+            } catch (NumberFormatException ignored) { }
+            return (float) com.jujutsuenhancement.client.bedrock.Molang.compile(s).eval(new com.jujutsuenhancement.client.bedrock.Molang.Ctx());
+        } catch (RuntimeException ex) {
+            return 0;
+        }
+    }
+
+    /** a channel value: [x,y,z], one number (all three axes), a Molang string, or {"vector": ...} */
     private static float[] vec(JsonElement e) {
-        JsonArray a = e.getAsJsonArray();
-        return new float[] {a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat()};
+        if (e == null || e.isJsonNull()) return new float[3];
+        if (e.isJsonArray()) {
+            JsonArray a = e.getAsJsonArray();
+            if (a.size() >= 3) return new float[] {num(a.get(0)), num(a.get(1)), num(a.get(2))};
+            float v = a.size() == 1 ? num(a.get(0)) : 0;
+            return new float[] {v, v, v};
+        }
+        if (e.isJsonObject()) {
+            JsonObject o = e.getAsJsonObject();
+            if (o.has("vector")) return vec(o.get("vector"));
+            if (o.has("post")) return vec(o.get("post"));
+            if (o.has("pre")) return vec(o.get("pre"));
+            return new float[3];
+        }
+        float v = num(e);
+        return new float[] {v, v, v};
     }
 
     private static Track track(JsonElement e) {
-        if (e == null) return null;
+        if (e == null || e.isJsonNull()) return null;
         Track t = new Track();
-        if (e.isJsonArray()) {
+        if (!e.isJsonObject() || e.getAsJsonObject().has("vector")) {
             float[] v = vec(e);
             t.times = new float[] {0};
             t.pre = new float[][] {v};
@@ -126,7 +163,14 @@ public final class BedrockAnim {
             t.spline = new boolean[] {false};
             return t;
         }
-        List<Map.Entry<String, JsonElement>> keys = new ArrayList<>(e.getAsJsonObject().entrySet());
+        List<Map.Entry<String, JsonElement>> keys = new ArrayList<>();
+        for (Map.Entry<String, JsonElement> k : e.getAsJsonObject().entrySet()) {
+            try {
+                Double.parseDouble(k.getKey());
+                keys.add(k);
+            } catch (NumberFormatException ignored) { }
+        }
+        if (keys.isEmpty()) return null;
         keys.sort(Comparator.comparingDouble(k -> Double.parseDouble(k.getKey())));
         int n = keys.size();
         t.times = new float[n];
@@ -136,14 +180,14 @@ public final class BedrockAnim {
         for (int i = 0; i < n; i++) {
             t.times[i] = Float.parseFloat(keys.get(i).getKey());
             JsonElement v = keys.get(i).getValue();
-            if (v.isJsonArray()) {
+            if (v.isJsonObject() && !v.getAsJsonObject().has("vector")) {
+                JsonObject o = v.getAsJsonObject();
+                t.post[i] = vec(o.has("post") ? o.get("post") : o.get("pre"));
+                t.pre[i] = o.has("pre") ? vec(o.get("pre")) : t.post[i];
+                t.spline[i] = o.has("lerp_mode") && o.get("lerp_mode").isJsonPrimitive() && "catmullrom".equals(o.get("lerp_mode").getAsString());
+            } else {
                 t.pre[i] = vec(v);
                 t.post[i] = t.pre[i];
-            } else {
-                JsonObject o = v.getAsJsonObject();
-                t.post[i] = vec(o.get("post"));
-                t.pre[i] = o.has("pre") ? vec(o.get("pre")) : t.post[i];
-                t.spline[i] = o.has("lerp_mode") && "catmullrom".equals(o.get("lerp_mode").getAsString());
             }
         }
         return t;
