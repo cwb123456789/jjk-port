@@ -34,6 +34,8 @@ public final class BfnRuntime {
     private static List<String> roots;
     private static int ticks;
     private static long lastCost;
+    private static int lastLeft = -1;
+    private static int lastLeft = -1;
 
     private BfnRuntime() {}
 
@@ -224,6 +226,8 @@ public final class BfnRuntime {
         }
         itemTags.clear();
         lastCost = System.nanoTime() - t0;
+        lastLeft = engine.budget;
+        lastLeft = engine.budget;
         if (++ticks % 200 == 0) data.setDirty();
     }
 
@@ -242,14 +246,15 @@ public final class BfnRuntime {
                 }))
                 .then(Commands.literal("status").executes(c -> {
                     String m = enabled ? "开" : "关";
-                    String cost = host == null ? "" : String.format("  上一刻 %.2f ms, 未支持命令 %d 种", lastCost / 1e6, host.missing.size());
+                    String cost = host == null ? "" : String.format("  上一刻 %.2f ms, 预算余量 %d/400000, 未支持命令 %d 种", lastCost / 1e6, lastLeft, host.missing.size());
                     c.getSource().sendSuccess(() -> Component.literal("基岩命令引擎: " + m + cost), false);
                     return 1;
                 }))
                 .then(Commands.literal("why").executes(c -> {
                     // one block that shows what keeps the caller from acting: tags, non-zero scores, effects, engine state
                     var player = c.getSource().getPlayerOrException();
-                    StringBuilder sb = new StringBuilder("引擎:" + (enabled ? "开" : "关") + " 版本:创造=" + player.isCreative());
+                    StringBuilder sb = new StringBuilder("引擎:" + (enabled ? "开" : "关") + " 创造=" + player.isCreative()
+                            + String.format(" 上一刻%.2fms 预算余量%d/400000 未支持命令%d种", lastCost / 1e6, lastLeft, host == null ? -1 : host.missing.size()));
                     sb.append("\n标签: ").append(String.join(",", new java.util.TreeSet<>(player.getTags())));
                     if (host != null) {
                         String key = new McEnt(player, McHost.dimOf(player.level())).key();

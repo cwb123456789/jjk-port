@@ -79,7 +79,9 @@ public class BedrockArmorItem extends ArmorItem implements GeoItem {
     /** a piece without an attachable is drawn with a fully transparent texture on the vanilla armour model */
     @Override
     public String getArmorTexture(ItemStack stack, net.minecraft.world.entity.Entity entity, EquipmentSlot slot, String type) {
-        return hasModel ? super.getArmorTexture(stack, entity, slot, type) : "jujutsuenhancement:textures/item/blank.png";
+        // vanilla would look for textures/models/armor/<name>_layer_N.png, which the add-on does not have (a magenta body);
+        // the attachable's own texture is what the geometry's UVs belong to
+        return hasModel ? "jujutsuenhancement:textures/armor/" + id + ".png" : "jujutsuenhancement:textures/item/blank.png";
     }
 
     /** minecraft:durability.damage_chance: a hit wears the piece out only with a chance of min..max percent. */
