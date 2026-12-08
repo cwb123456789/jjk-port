@@ -43,7 +43,7 @@ import org.slf4j.Logger;
 public final class McHost implements Host {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String BASE = "/assets/jujutsuenhancement/bedrock/";
-    private static final Set<String> IGNORED = Set.of("hud", "fog", "setmaxplayers", "kick", "deop", "op",
+    private static final Set<String> IGNORED = Set.of("setmaxplayers", "kick", "deop", "op",
             "dialogue", "w", "msg", "say", "mobevent", "me", "difficulty", "setworldspawn", "ability");
 
     private static Map<String, JsonObject> entityDefs;
@@ -377,6 +377,25 @@ public final class McHost implements Host {
                 }
             }
             case "camera" -> camera(eng, c, a);
+            case "hud" -> {
+                // hud <target> hide <element...> | hud <target> reset | hud <target> show <element...>
+                if (a.size() >= 2) {
+                    for (ServerPlayer sp : players(eng, c, a.get(0))) {
+                        if (a.get(1).equals("reset")) send(sp, "H", new double[0], "reset");
+                        else if (a.get(1).equals("hide") || a.get(1).equals("show"))
+                            for (int i = 2; i < a.size(); i++) send(sp, "H", new double[0], a.get(1) + ":" + a.get(i));
+                    }
+                }
+            }
+            case "fog" -> {
+                // fog <target> push <fog id> <name> | fog <target> remove <name> | fog <target> pop <name>
+                if (a.size() >= 3) {
+                    for (ServerPlayer sp : players(eng, c, a.get(0))) {
+                        if (a.get(1).equals("push") && a.size() >= 4) send(sp, "G", new double[0], "push:" + a.get(2) + "|" + a.get(3));
+                        else if (a.get(1).equals("remove") || a.get(1).equals("pop")) send(sp, "G", new double[0], "remove:" + a.get(2));
+                    }
+                }
+            }
             case "title" -> title(eng, c, ln, false);
             case "titleraw" -> title(eng, c, ln, true);
             case "tellraw" -> {

@@ -40,6 +40,8 @@ public final class OnceFx {
             case "E" -> EntityAnimAuto.play((int) d[0], s, (int) d[1]);
             case "A" -> mc.gui.setOverlayMessage(text(s), false);
             case "M" -> mc.player.sendSystemMessage(text(s));
+            case "H" -> HudHide.apply(s);
+            case "G" -> HudHide.fog(s);
             default -> { }
         }
     }

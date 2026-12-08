@@ -189,7 +189,7 @@ public final class HudOverlay {
 
     private static void hotbar(ForgeGui gui, GuiGraphics g, float pt, int w, int h) {
         Minecraft mc = Minecraft.getInstance();
-        if (!uiOn() || HudClient.hotbarHidden()) return;
+        if (!uiOn() || HudClient.hotbarHidden() || com.jujutsuenhancement.client.bedrock.HudHide.hidden("hotbar")) return;
         if (!(mc.getCameraEntity() instanceof Player p) || mc.gameMode == null || mc.gameMode.getPlayerMode() == net.minecraft.world.level.GameType.SPECTATOR) return;
         int x0 = w / 2 - 91, y0 = h - 22;
         for (int i = 0; i < 9; i++) {
