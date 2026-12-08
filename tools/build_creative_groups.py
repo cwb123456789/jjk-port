@@ -20,6 +20,7 @@ def load(path):
     s = open(path, encoding='utf-8-sig').read()
     s = re.sub(r'/\*.*?\*/', '', s, flags=re.S)
     s = '\n'.join(l for l in s.split('\n') if not l.lstrip().startswith('//'))
+    s = re.sub(r',(\s*[}\]])', r'\1', s)   # trailing commas (megaphone.json)
     return json.loads(s)
 
 

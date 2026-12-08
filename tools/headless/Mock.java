@@ -67,7 +67,7 @@ public final class Mock implements Host {
         if (b == null) {
             b = new HashMap<>();
             try {
-                String t = Files.readString(Path.of("/home/claude/jjk-port/src/main/resources/assets/jujutsuenhancement/bedrock/functions/" + top + ".txt"));
+                String t = Files.readString(Path.of("" + System.getProperty("jje.res", "/home/claude/jjk-port/src/main/resources/assets/jujutsuenhancement/bedrock/functions/") + "" + top + ".txt"));
                 String cur = null; List<String> lines = null;
                 for (String ln : t.split("\n")) {
                     if (ln.startsWith("@@")) { cur = ln.substring(2); lines = new ArrayList<>(); b.put(cur, lines); }

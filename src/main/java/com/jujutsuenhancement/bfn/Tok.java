@@ -34,6 +34,8 @@ final class Tok {
     }
 
     private static final java.util.regex.Pattern GLUED = java.util.regex.Pattern.compile("(?:[~^]-?[\\d.]*){2,}");
+    private static final java.util.regex.Pattern NAME = java.util.regex.Pattern.compile("[A-Za-z_][A-Za-z0-9_:.\\-]*");
+    private static final java.util.regex.Pattern CHAIN = java.util.regex.Pattern.compile("(?:[~^]-?[\\d.]*)+");
     private static final java.util.regex.Pattern ONE = java.util.regex.Pattern.compile("[~^]-?[\\d.]*");
 
     /** `~~-1~` is three words: coordinates written without spaces become separate words. */
@@ -43,7 +45,16 @@ final class Tok {
             if (GLUED.matcher(t).matches()) {
                 var m = ONE.matcher(t);
                 while (m.find()) out.add(m.group());
-            } else out.add(t);
+            } else {
+                // a name glued to its coordinates: `ds:evade3~~~`, `ds:chimera_garden5~~0.1~`, `ds:hollow_colliding4^^^0.77` (20 particle lines)
+                int at = -1;
+                for (int i = 0; i < t.length(); i++) if (t.charAt(i) == '~' || t.charAt(i) == '^') { at = i; break; }
+                if (at > 0 && NAME.matcher(t.substring(0, at)).matches() && CHAIN.matcher(t.substring(at)).matches()) {
+                    out.add(t.substring(0, at));
+                    var m = ONE.matcher(t.substring(at));
+                    while (m.find()) out.add(m.group());
+                } else out.add(t);
+            }
         }
         return out;
     }

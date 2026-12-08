@@ -225,6 +225,12 @@ public final class FxShow {
 
     private static void spawnWorld(String name, double x, double y, double z, double yaw) {
         if (SIM.particleCount() > 20000) return;
+        if (name.startsWith("vanilla:")) {   // a vanilla particle the add-on uses (minecraft:lava_particle = Java's lava pop)
+            var mc = Minecraft.getInstance();
+            var type = net.minecraftforge.registries.ForgeRegistries.PARTICLE_TYPES.getValue(new ResourceLocation("minecraft", name.substring(8)));
+            if (mc.level != null && type instanceof net.minecraft.core.particles.SimpleParticleType sp) mc.level.addParticle(sp, x, y, z, 0, 0, 0);
+            return;
+        }
         ParticleDef def = BedrockAssets.get(name);
         if (def != null) SIM.spawn(def, x, y, z, yaw);
     }

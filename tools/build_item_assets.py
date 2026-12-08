@@ -9,7 +9,9 @@ The addon puts the name and the description of an item in one display_name ("nam
 The icon is searched in the updated resource pack first (rpnew), then in the older ones.
 """
 import glob
-import json
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bedrock_json
 import re
 import os
 import sys
@@ -122,7 +124,7 @@ def find_item_json(behavior, ident):
             if ' - Copy' in f and not allow_copy:
                 continue
             try:
-                d = json.load(open(f, encoding='utf-8-sig'))
+                d = bedrock_json.load(f)
             except Exception:
                 continue
             item = d.get('minecraft:item')

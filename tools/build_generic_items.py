@@ -4,7 +4,9 @@ utility items) as a plain Bedrock item of the mod: name/lore/icon/model through 
 ({id, stack, foil}); ModItems registers them. Armour (armour/) and weapons (weps/) are done with their own models later.
 usage: build_generic_items.py <scratchpad> <resources/assets/jujutsuenhancement>"""
 import glob
-import json
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bedrock_json
 import os
 import sys
 
@@ -24,7 +26,7 @@ for allow_copy in (False, True):
         if top not in TOPS:
             continue
         try:
-            d = json.load(open(f, encoding='utf-8-sig'))
+            d = bedrock_json.load(f)
         except Exception:
             continue
         it = d.get('minecraft:item')

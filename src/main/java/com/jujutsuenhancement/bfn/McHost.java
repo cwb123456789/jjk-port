@@ -43,8 +43,8 @@ import org.slf4j.Logger;
 public final class McHost implements Host {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String BASE = "/assets/jujutsuenhancement/bedrock/";
-    private static final Set<String> IGNORED = Set.of("gamerule", "tickingarea", "hud", "fog", "setmaxplayers", "kick", "deop", "op",
-            "dialogue", "w", "msg", "say", "mobevent", "me", "difficulty", "weather", "time", "setworldspawn", "ability");
+    private static final Set<String> IGNORED = Set.of("hud", "fog", "setmaxplayers", "kick", "deop", "op",
+            "dialogue", "w", "msg", "say", "mobevent", "me", "difficulty", "setworldspawn", "ability");
 
     private static Map<String, JsonObject> entityDefs;
     private static Map<String, String> soundMap;
@@ -358,6 +358,10 @@ public final class McHost implements Host {
             case "particle" -> particle(eng, c, a);
             case "playsound" -> playsound(eng, c, a);
             case "structure" -> Structures.load(this, eng, c, a);
+            case "gamerule" -> WorldCmds.gamerule(this, a);
+            case "time" -> WorldCmds.time(this, c.dim(), a);
+            case "weather" -> WorldCmds.weather(this, c.dim(), a);
+            case "tickingarea" -> WorldCmds.tickingArea(this, eng, c, a);
             case "stopsound" -> {
                 loadTables();
                 if (a.size() >= 2) {
@@ -436,11 +440,25 @@ public final class McHost implements Host {
 
     private void particle(Engine eng, Ctx c, List<String> a) {
         if (a.isEmpty()) return;
-        String name = a.get(0);
-        if (!name.startsWith("ds:")) return;
+        String name = particleName(a.get(0));
+        if (name == null) return;
         double[] p = {c.x(), c.y(), c.z()};
         if (a.size() >= 2) p = eng.resolve(Coords.read(a, 1, new int[1]), c);
-        near(c, p[0], p[1], p[2], 128.0, "P", new double[] {p[0], p[1], p[2], c.yaw()}, name.substring(3));
+        near(c, p[0], p[1], p[2], 128.0, "P", new double[] {p[0], p[1], p[2], c.yaw()}, name);
+    }
+
+    /**
+     * The name the client draws for a Bedrock particle id: the add-on's own ({@code ds:x} -> {@code x}), the two vanilla Bedrock
+     * particles the add-on's functions use ({@code minecraft:critical_hit_emitter} has a definition in the resource pack,
+     * {@code minecraft:lava_particle} is the vanilla lava pop = Java's {@code minecraft:lava}), or null (not drawn).
+     */
+    static String particleName(String id) {
+        if (id.startsWith("ds:")) return id.substring(3);
+        return switch (id) {
+            case "minecraft:critical_hit_emitter" -> "critical_hit_emitter";
+            case "minecraft:lava_particle" -> "vanilla:lava";
+            default -> null;
+        };
     }
 
     private void playsound(Engine eng, Ctx c, List<String> a) {

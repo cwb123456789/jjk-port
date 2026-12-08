@@ -19,7 +19,7 @@ addon parents arms and the head to the body) is re-parented to the first untrack
 would be applied twice. Pivots are absolute in Bedrock, so the pose at rest does not change.
 """
 import glob
-import json
+import json, re
 import os
 import shutil
 import sys
@@ -34,6 +34,7 @@ def load(path):
     """JSON with the '//' comment lines that bridge writes at the top of its files."""
     text = open(path, encoding='utf-8-sig').read()
     text = '\n'.join(line for line in text.split('\n') if not line.lstrip().startswith('//'))
+    text = re.sub(r',(\s*[}\]])', r'\1', text)   # trailing commas
     return json.loads(text)
 
 

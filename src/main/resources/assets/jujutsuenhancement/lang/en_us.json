@@ -3013,5 +3013,7 @@
   "entity.ds:curse_warder_v2.name": "§r§fCurse Warder §r§f[§6 Grade 2 §r§f]",
   "entity.ds:curse_warder_v3.name": "§r§fCurse Warder §r§f[§c Grade 1 §r§f]",
   "entity.ds:curse_warder_v4.name": "§r§fCurse Warder §r§f[§5 Special Grade §r§f]",
-  "entity.ds:mysterious_artifact.name": "§r§dMysterious Artifact"
+  "entity.ds:mysterious_artifact.name": "§r§dMysterious Artifact",
+  "item.jujutsuenhancement.megaphone": "§l§a扩音器",
+  "item.jujutsuenhancement.megaphone.lore": "§l§5- 给我调大音量! \n扩大咒言师在使用术式时的有效范围\n\n§l§a[ 4级咒具 ]"
 }

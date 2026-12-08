@@ -175,31 +175,46 @@ public final class McEnt implements Ent {
         return bedrock.contains(":") ? bedrock : "minecraft:" + bedrock;
     }
 
-    private static boolean itemMatches(ItemStack st, Selector.HasItem q) {
-        if (st.isEmpty()) return false;
+    /** how many of the asked item the stack holds (0 for an empty slot / another item) */
+    private static int countIn(ItemStack st, Selector.HasItem q) {
+        if (st.isEmpty()) return 0;
         ResourceLocation k = ForgeRegistries.ITEMS.getKey(st.getItem());
-        if (k == null || !k.toString().equals(itemId(q.item()))) return false;
-        return q.quantity() == null || q.quantity().test(st.getCount());
+        return k != null && k.toString().equals(itemId(q.item())) ? st.getCount() : 0;
+    }
+
+    /**
+     * Bedrock: the {@code quantity} range is tested against the number of the item found in the asked slots (default 1..), so
+     * {@code quantity=0} means "the item is not there" (an empty slot counts as 0).
+     */
+    private static boolean testCount(int count, Selector.HasItem q) {
+        return q.quantity() == null ? count >= 1 : q.quantity().test(count);
     }
 
     @Override
     public boolean hasItem(Selector.HasItem q) {
         if (!(e instanceof LivingEntity le)) return false;
         String loc = q.location() == null ? "" : q.location();
-        if (loc.contains("mainhand")) return itemMatches(le.getMainHandItem(), q);
-        if (loc.contains("offhand")) return itemMatches(le.getOffhandItem(), q);
-        if (loc.contains("armor.head")) return itemMatches(le.getItemBySlot(EquipmentSlot.HEAD), q);
-        if (loc.contains("armor.chest")) return itemMatches(le.getItemBySlot(EquipmentSlot.CHEST), q);
-        if (loc.contains("armor.legs")) return itemMatches(le.getItemBySlot(EquipmentSlot.LEGS), q);
-        if (loc.contains("armor.feet")) return itemMatches(le.getItemBySlot(EquipmentSlot.FEET), q);
+        if (loc.contains("mainhand")) return testCount(countIn(le.getMainHandItem(), q), q);
+        if (loc.contains("offhand")) return testCount(countIn(le.getOffhandItem(), q), q);
+        if (loc.contains("armor.head")) return testCount(countIn(le.getItemBySlot(EquipmentSlot.HEAD), q), q);
+        if (loc.contains("armor.chest")) return testCount(countIn(le.getItemBySlot(EquipmentSlot.CHEST), q), q);
+        if (loc.contains("armor.legs")) return testCount(countIn(le.getItemBySlot(EquipmentSlot.LEGS), q), q);
+        if (loc.contains("armor.feet")) return testCount(countIn(le.getItemBySlot(EquipmentSlot.FEET), q), q);
         if (e instanceof Player p) {
             var inv = p.getInventory();
-            if (q.slot() != null && loc.contains("hotbar")) return q.slot() >= 0 && q.slot() < 9 && itemMatches(inv.getItem(q.slot()), q);
-            if (q.slot() != null && loc.contains("inventory")) return q.slot() >= 0 && q.slot() + 9 < 36 && itemMatches(inv.getItem(q.slot() + 9), q);
-            for (int i = 0; i < inv.getContainerSize(); i++) if (itemMatches(inv.getItem(i), q)) return true;
-            return false;
+            int n = 0;
+            if (loc.contains("hotbar")) {
+                if (q.slot() != null) n = q.slot() >= 0 && q.slot() < 9 ? countIn(inv.getItem(q.slot()), q) : 0;
+                else for (int i = 0; i < 9; i++) n += countIn(inv.getItem(i), q);
+            } else if (loc.contains("inventory")) {
+                if (q.slot() != null) n = q.slot() >= 0 && q.slot() + 9 < 36 ? countIn(inv.getItem(q.slot() + 9), q) : 0;
+                else for (int i = 9; i < 36; i++) n += countIn(inv.getItem(i), q);
+            } else {
+                for (int i = 0; i < inv.getContainerSize(); i++) n += countIn(inv.getItem(i), q);
+            }
+            return testCount(n, q);
         }
-        return itemMatches(le.getMainHandItem(), q) || itemMatches(le.getOffhandItem(), q);
+        return testCount(countIn(le.getMainHandItem(), q) + countIn(le.getOffhandItem(), q), q);
     }
 
     @Override

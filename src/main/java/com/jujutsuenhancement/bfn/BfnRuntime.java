@@ -205,6 +205,7 @@ public final class BfnRuntime {
 
     @SubscribeEvent
     public static void onStopping(ServerStoppingEvent event) {
+        WorldCmds.clearAll();
         if (data != null) data.setDirty();
         if (host != null) host.flushTemps();
         host = null;

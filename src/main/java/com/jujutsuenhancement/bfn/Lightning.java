@@ -422,7 +422,7 @@ final class Lightning {
             if (magnetParticles.isEmpty()) return;
             boolean wall = Math.abs(ny) < 0.9;
             for (String id : magnetParticles) {
-                String n = id.startsWith("ds:") ? id.substring(3) : null;
+                String n = McHost.particleName(id);
                 if (n == null) continue;
                 if (n.equals("blackflash_floor") && wall) n = "blackflash_wall";
                 host.sendNear(dim, pos.x, pos.y, pos.z, 128.0, "P", new double[] {pos.x, pos.y, pos.z, 0}, n);
