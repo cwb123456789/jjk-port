@@ -40,7 +40,9 @@ def main(src, out, limit_mb=22.0):
                 break
         else:
             parts.append([i.compress_size, [i]])
-    moved = {i.filename for p in parts for i in p[1]} | {i.filename for i in skin}
+    # the buildings (converted .mcstructure json) become the separate building pack
+    build = [i for i in zin.infolist() if i.filename.startswith('data/jujutsuenhancement/bedrock_structures/') and not i.is_dir()]
+    moved = {i.filename for p in parts for i in p[1]} | {i.filename for i in skin} | {i.filename for i in build}
     base = os.path.basename(src)
     stem = base[:-4]
     with zipfile.ZipFile(os.path.join(out, base), 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
@@ -64,6 +66,15 @@ def main(src, out, limit_mb=22.0):
             z.writestr('META-INF/mods.toml', toml)
             z.writestr('pack.mcmeta', '{"pack":{"description":"Jujutsu Enhancement skin add-on","pack_format":15}}')
             for i in skin:
+                z.writestr(i.filename, zin.read(i.filename))
+    if build:
+        with zipfile.ZipFile(os.path.join(out, stem + '-structures.jar'), 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\r\nAutomatic-Module-Name: jujutsuenhancement.structures\r\n\r\n')
+            toml = (TOML % ('jujutsuenhancement_structures', 0)).replace('assets 0', 'building pack').replace(
+                'Assets of Jujutsu Enhancement (sounds / textures)', 'Buildings (converted structures) of Jujutsu Enhancement')
+            z.writestr('META-INF/mods.toml', toml)
+            z.writestr('pack.mcmeta', '{"pack":{"description":"Jujutsu Enhancement buildings","pack_format":15}}')
+            for i in build:
                 z.writestr(i.filename, zin.read(i.filename))
     for f in sorted(os.listdir(out)):
         print(f, os.path.getsize(os.path.join(out, f)))
