@@ -38,6 +38,14 @@ final class CoreLoops {
         PrisonIsolation.tick(server);
         NaturalSpawns.tick(server);
         Mahoraga.tick(server);
+        // The add-on's "abilities activation" gate: while no entity has abilities=92174 its functions (mobstun, menu_main_menu_cancel ...) pin
+        // Stun / Disabled / Camera / nocts at 100, apply slowness 99 and fade the screen to black, so nothing can be cast.  The add-on
+        // opens the gate itself (hidden in its scripts / world: "abilities abilities" = "one endurance" = 1, then _self_cmds gives every player
+        // abilities=92174); nothing does that here, so the fake holder is kept at 1 and the add-on's own chain does the rest.
+        if (sc.objective("abilities") != null) {
+            sc.set("abilities", "abilities", 1);
+            if (sc.objective("endurance") != null) sc.set("endurance", "one", 1);
+        }
         // The add-on's opening menu (tag "menu": black camera fade, invisibility, looking down, HUD hidden) is not ported, so a
         // player must never stay in it: the add-on's own "menu off" mode (_scores: menuoff Mode = one Mode -> menu_end) is kept on.
         if (tick % 20 == 0 && sc.objective("Mode") != null) {

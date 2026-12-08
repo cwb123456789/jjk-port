@@ -139,7 +139,17 @@ public final class BfnRuntime {
         if (!enabled || !(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer p)) return;
         ensure(p.getServer());
         host.addTask(() -> {
-            if (!p.isRemoved()) runAs(p, "function joined");
+            if (!p.isRemoved()) {
+                runAs(p, "function joined");
+                // the add-on's opening menu (skipped here) lasts long enough for the passive regeneration to fill the cursed energy;
+                // without it a new character starts at Energy 0 and _self_cmds burns it out at once (nocts 601: no technique for 30 s)
+                String k = new McEnt(p, McHost.dimOf(p.level())).key();
+                Integer cap = host.scores().get("EnergyCap", k);
+                Integer en = host.scores().get("Energy", k);
+                Integer start = host.scores().get("start", k);
+                if (cap == null && (start == null || start == 0)) cap = 100;
+                if (cap != null && cap > 0 && (en == null || en <= 5)) host.scores().set("Energy", k, cap);
+            }
             return true;
         });
     }
