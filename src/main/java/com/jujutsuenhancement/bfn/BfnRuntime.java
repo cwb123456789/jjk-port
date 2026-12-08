@@ -35,7 +35,6 @@ public final class BfnRuntime {
     private static int ticks;
     private static long lastCost;
     private static int lastLeft = -1;
-    private static int lastLeft = -1;
 
     private BfnRuntime() {}
 
@@ -226,7 +225,6 @@ public final class BfnRuntime {
         }
         itemTags.clear();
         lastCost = System.nanoTime() - t0;
-        lastLeft = engine.budget;
         lastLeft = engine.budget;
         if (++ticks % 200 == 0) data.setDirty();
     }
