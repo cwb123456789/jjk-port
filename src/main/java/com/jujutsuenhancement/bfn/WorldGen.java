@@ -50,6 +50,8 @@ public final class WorldGen {
         final Set1 s;
         final int cx, cz;
         int age;
+        /** a feature placed at a fixed spot (the hidden crate), null for a structure set */
+        BlockPos at;
 
         Pending(Set1 s, int cx, int cz) {
             this.s = s;
@@ -114,11 +116,24 @@ public final class WorldGen {
         return new int[] {rx * s.spacing + r.nextInt(range), rz * s.spacing + r.nextInt(range)};
     }
 
+    private static final Set1 CRATE = new Set1("hiddencrate", "hiddencrate", 0, 0, 0, false, 0, false);
+    private static final Set<String> CRATE_BLOCKS = Set.of("minecraft:dirt", "minecraft:stone", "minecraft:gravel", "minecraft:deepslate", "minecraft:sandstone");
+
     @SubscribeEvent
     public static void onChunkLoad(ChunkEvent.Load e) {
         if (!(e.getLevel() instanceof ServerLevel lv) || lv.dimension() != Level.OVERWORLD) return;
         int cx = e.getChunk().getPos().x, cz = e.getChunk().getPos().z;
         long seed = lv.getSeed();
+        // feature_rules/hiddencrate_feature_rule: one try per chunk, 1 in 12, a spot of the chunk between y -60 and 42 (it must sit in dirt / stone / gravel / deepslate / sandstone)
+        Random cr = new Random(seed ^ ((long) cx * 3418731287L) ^ ((long) cz * 1328979875L) ^ 0x68696464L);
+        if (cr.nextInt(12) == 0) {
+            String ck = "hiddencrate:" + cx + ":" + cz;
+            if (!PENDING.containsKey(ck)) {
+                Pending pc = new Pending(CRATE, cx, cz);
+                pc.at = new BlockPos(cx * 16 + cr.nextInt(16), -60 + cr.nextInt(103), cz * 16 + cr.nextInt(16));
+                PENDING.put(ck, pc);
+            }
+        }
         for (Set1 s : sets()) {
             int[] c = startChunk(seed, s, cx, cz);
             if (c[0] != cx || c[1] != cz) continue;
@@ -139,6 +154,29 @@ public final class WorldGen {
         for (Iterator<Map.Entry<String, Pending>> it = PENDING.entrySet().iterator(); it.hasNext() && !placed; ) {
             Pending p = it.next().getValue();
             String key = p.s.id + ":" + p.cx + ":" + p.cz;
+            if (p.at != null) {
+                if (done.keys.contains(key)) {
+                    it.remove();
+                    continue;
+                }
+                if (!lv.hasChunkAt(p.at) || !lv.hasChunkAt(p.at.offset(4, 0, 4))) {
+                    if (++p.age > 120) it.remove();
+                    continue;
+                }
+                it.remove();
+                done.keys.add(key);
+                done.setDirty();
+                if (!CRATE_BLOCKS.contains(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(lv.getBlockState(p.at).getBlock()).toString())) continue;
+                if (host == null) {
+                    BfnRuntime.ensure(e.getServer());
+                    host = BfnRuntime.hostOrNull();
+                    if (host == null) continue;
+                }
+                LOG.info("worldgen: hidden crate at {}", p.at);
+                BfnRuntime.runAt(lv, p.at.getX(), p.at.getY(), p.at.getZ(), "structure load hiddencrate " + p.at.getX() + " " + p.at.getY() + " " + p.at.getZ());
+                placed = true;
+                continue;
+            }
             if (done.keys.contains(key)) {
                 it.remove();
                 continue;
