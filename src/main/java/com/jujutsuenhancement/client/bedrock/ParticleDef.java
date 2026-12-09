@@ -87,6 +87,10 @@ public final class ParticleDef {
     /** event name -> the particle effects it starts (a {@code sequence} is flattened) */
     public final Map<String, List<String>> events = new java.util.HashMap<>();
     public final List<String> creationEvents = new ArrayList<>();
+    /** {@code minecraft:emitter_initialization}: assignments {@code v.name = expression} run once when the emitter is made (a bare {@code v.name} only declares it) */
+    public final List<Object[]> creation = new ArrayList<>();
+    /** {@code minecraft:particle_appearance_lighting}: the particle is lit by the world's light instead of glowing */
+    public boolean lit;
     public final List<String> expirationEvents = new ArrayList<>();
     /** timeline stops sorted by age: {age, index into timelineEvents} */
     public double[] timelineAges = new double[0];
@@ -149,6 +153,24 @@ public final class ParticleDef {
         JsonObject ls = c.getAsJsonObject("minecraft:emitter_local_space");
         if (ls != null && ls.has("rotation")) d.localRotation = ls.get("rotation").getAsBoolean();
         if (ls != null && ls.has("position")) d.localPosition = ls.get("position").getAsBoolean();
+
+        JsonObject ini = c.getAsJsonObject("minecraft:emitter_initialization");
+        if (ini != null && ini.has("creation_expression") && ini.get("creation_expression").isJsonPrimitive()) {
+            for (String st : ini.get("creation_expression").getAsString().split(";")) {
+                int eq = st.indexOf('=');
+                if (eq < 0) continue;
+                String lhs = st.substring(0, eq).trim().toLowerCase();
+                if (lhs.startsWith("variable.")) lhs = lhs.substring(9);
+                else if (lhs.startsWith("v.")) lhs = lhs.substring(2);
+                else continue;
+                try {
+                    d.creation.add(new Object[] {lhs, Molang.compile(st.substring(eq + 1).trim())});
+                } catch (RuntimeException ignored) {
+                }
+            }
+        }
+
+        d.lit = c.has("minecraft:particle_appearance_lighting");
 
         JsonObject o = c.getAsJsonObject("minecraft:emitter_rate_instant");
         if (o != null) {

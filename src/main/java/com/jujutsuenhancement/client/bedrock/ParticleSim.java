@@ -47,6 +47,13 @@ public final class ParticleSim {
             this.esy = Math.sin(er);
             this.lifetime = def.activeTime;
             for (int i = 0; i < 4; i++) rnd[i] = RNG.nextDouble();
+            if (!def.creation.isEmpty()) {
+                vars = new java.util.HashMap<>();
+                Molang.Ctx c = new Molang.Ctx();
+                c.vars = vars;
+                System.arraycopy(rnd, 0, c.emitterRandom, 0, 4);
+                for (Object[] a : def.creation) vars.put((String) a[0], ((Molang.Expr) a[1]).eval(c));
+            }
         }
     }
 
@@ -93,6 +100,16 @@ public final class ParticleSim {
 
     /** particles with a {@code particle_motion_collision} component stop at blocks (the simulation's coordinates are the world's) */
     public boolean collide;
+    /** the coordinates are the world's, so particles with {@code particle_appearance_lighting} take its light */
+    public boolean worldLight;
+
+    /** 0..1 of the world's light at a point (blocks and sky, by daylight) */
+    private static double lightAt(double x, double y, double z) {
+        net.minecraft.client.multiplayer.ClientLevel lv = net.minecraft.client.Minecraft.getInstance().level;
+        if (lv == null) return 1.0;
+        int l = lv.getRawBrightness(net.minecraft.core.BlockPos.containing(x, y, z), lv.getSkyDarken());
+        return 0.05 + 0.95 * Math.min(l, 15) / 15.0;
+    }
 
     private static boolean solidAt(double x, double y, double z) {
         net.minecraft.client.multiplayer.ClientLevel lv = net.minecraft.client.Minecraft.getInstance().level;
@@ -120,7 +137,9 @@ public final class ParticleSim {
     /** Spawns an emitter with the variables a script gave it (the lightning lines: direction, length, plane, width). */
     public void spawn(ParticleDef def, double x, double y, double z, double yawDeg, java.util.Map<String, Double> vars) {
         Emitter e = new Emitter(def, x, y, z, yawDeg);
-        e.vars = vars;
+        if (e.vars != null && vars != null) {
+            e.vars.putAll(vars);   // what the script gave wins over the effect's own initialisation
+        } else if (vars != null) e.vars = vars;
         emitters.add(e);
     }
 
@@ -432,8 +451,9 @@ public final class ParticleSim {
             float u1 = (float) ((u + uw) / d.texW), v1 = (float) ((v + vh) / d.texH);
 
             double ddx = p.x - cam[0], ddy = p.y - cam[1], ddz = p.z - cam[2];
+            double lum = d.lit && worldLight ? lightAt(p.x, p.y, p.z) : 1.0;
             sink.quad(d, ddx * ddx + ddy * ddy + ddz * ddz, corners, u0, v0, u1, v1,
-                    (float) clamp01(tint[0]), (float) clamp01(tint[1]), (float) clamp01(tint[2]), (float) clamp01(tint[3]));
+                    (float) (clamp01(tint[0]) * lum), (float) (clamp01(tint[1]) * lum), (float) (clamp01(tint[2]) * lum), (float) clamp01(tint[3]));
         }
     }
 

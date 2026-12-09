@@ -54,6 +54,7 @@ public final class FxShow {
     private static final ParticleSim SIM = new ParticleSim();
     static {
         SIM.collide = true;
+        SIM.worldLight = true;
     }
     private static final Random RNG = new Random();
     private static final Map<Integer, Integer> SEEN = new HashMap<>();
