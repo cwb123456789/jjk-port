@@ -62,12 +62,19 @@ for f in sorted(glob.glob(os.path.join(bp, 'entities', '**', '*.json'), recursiv
     eggs.append({'id': i, 'slug': i[3:], 'base': hexc(c.get('base_color', ''), 0xFFFFFF), 'overlay': hexc(c.get('overlay_color', ''), 0x888888)})
 names = lang(os.path.join(rp, 'texts', 'zh_CN.lang'))
 eggs = [e for e in eggs if 'item.spawn_egg.entity.%s.name' % e['id'] in names]   # an egg without a name is no egg of the addon
+# the exporter cannot always read these client entities: beru_curse has the colours of its client entity; the five others use their own item icon
+FIX = {'ds:beru_curse': {'base': 0x0e151c, 'overlay': 0x9d1b30}}
+TEXTURE_EGGS = {'curse_warder_v1', 'curse_warder_v2', 'curse_warder_v3', 'curse_warder_v4', 'mysterious_artifact'}   # textures/item/<slug>_spawn_egg.png (the RP's items/<slug>.png, 16x16)
+for e in eggs:
+    e.update(FIX.get(e['id'], {}))
+    if e['slug'] in TEXTURE_EGGS: e['texture'] = True
 seen = set()
 eggs = [e for e in eggs if not (e['id'] in seen or seen.add(e['id']))]
 json.dump(eggs, open(os.path.join(root, 'bedrock/eggs.json'), 'w'), separators=(',', ':'))
 os.makedirs(os.path.join(root, 'models/item'), exist_ok=True)
 for e in eggs:
-    json.dump({'parent': 'minecraft:item/template_spawn_egg'}, open(os.path.join(root, 'models/item/%s_spawn_egg.json' % e['slug']), 'w'))
+    model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'jujutsuenhancement:item/%s_spawn_egg' % e['slug']}} if e.get('texture') else {'parent': 'minecraft:item/template_spawn_egg'}
+    json.dump(model, open(os.path.join(root, 'models/item/%s_spawn_egg.json' % e['slug']), 'w'))
 for lf, src in (('zh_cn.json', 'zh_CN.lang'), ('en_us.json', 'en_US.lang')):
     L = lang(os.path.join(rp, 'texts', src))
     p = os.path.join(root, 'lang', lf)
