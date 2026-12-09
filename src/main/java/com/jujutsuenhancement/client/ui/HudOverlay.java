@@ -66,7 +66,7 @@ public final class HudOverlay {
         // hud_screen.json: the held item's name popup has a 0 s alpha animation (it never shows)
         if (id == VanillaGuiOverlay.ITEM_NAME.type()) e.setCanceled(true);
         // hud_actionbar_text: textures/ui/hud_tip_text_background behind the action bar text (text width + 12, height + 5, centred 68 px above the bottom)
-        if (id == VanillaGuiOverlay.OVERLAY_MESSAGE.type()) actionBarBackground(e.getGuiGraphics());
+        if (id == VanillaGuiOverlay.RECORD_OVERLAY.type()) actionBarBackground(e.getGuiGraphics());
         // the pack's own hotbar replaces the vanilla one
         if (id == VanillaGuiOverlay.HOTBAR.type()) e.setCanceled(true);
         if (HudClient.hotbarHidden() && (id == VanillaGuiOverlay.FOOD_LEVEL.type() || id == VanillaGuiOverlay.AIR_LEVEL.type()
