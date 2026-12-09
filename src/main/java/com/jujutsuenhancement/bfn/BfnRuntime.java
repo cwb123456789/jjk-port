@@ -96,7 +96,7 @@ public final class BfnRuntime {
         return v == null ? 0 : v;
     }
 
-    private static void ensure(MinecraftServer server) {
+    static void ensure(MinecraftServer server) {
         if (host != null) return;
         data = BfnData.get(server);
         host = new McHost(server, data.scores);

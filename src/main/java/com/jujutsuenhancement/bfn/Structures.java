@@ -94,6 +94,12 @@ final class Structures {
         return o;
     }
 
+    /** {sx, sy, sz} of a building, or null when the building pack does not have it */
+    static int[] sizeOf(McHost host, String name) {
+        JsonObject o = building(host, name);
+        return o == null || !o.has("size") ? null : ints(o.getAsJsonArray("size"));
+    }
+
     /** forget the cached buildings (data reload) */
     static synchronized void reset() {
         JSON.clear();
