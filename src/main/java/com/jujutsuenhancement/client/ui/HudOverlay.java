@@ -63,10 +63,39 @@ public final class HudOverlay {
         // hud hide health / horse_health / armor / status_effects / progress_bar
         if (id == VanillaGuiOverlay.PLAYER_HEALTH.type() || id == VanillaGuiOverlay.MOUNT_HEALTH.type() || id == VanillaGuiOverlay.ARMOR_LEVEL.type()
                 || id == VanillaGuiOverlay.POTION_ICONS.type() || id == VanillaGuiOverlay.EXPERIENCE_BAR.type()) e.setCanceled(true);
+        // hud_screen.json: the held item's name popup has a 0 s alpha animation (it never shows)
+        if (id == VanillaGuiOverlay.ITEM_NAME.type()) e.setCanceled(true);
+        // hud_actionbar_text: textures/ui/hud_tip_text_background behind the action bar text (text width + 12, height + 5, centred 68 px above the bottom)
+        if (id == VanillaGuiOverlay.OVERLAY_MESSAGE.type()) actionBarBackground(e.getGuiGraphics());
         // the pack's own hotbar replaces the vanilla one
         if (id == VanillaGuiOverlay.HOTBAR.type()) e.setCanceled(true);
         if (HudClient.hotbarHidden() && (id == VanillaGuiOverlay.FOOD_LEVEL.type() || id == VanillaGuiOverlay.AIR_LEVEL.type()
                 || id == VanillaGuiOverlay.ITEM_NAME.type() || id == VanillaGuiOverlay.CROSSHAIR.type() && (HudClient.flags() & 32) != 0)) e.setCanceled(true);
+    }
+
+    /** the text of the last action bar message and the game tick it ends at (the vanilla message stays 60 ticks) */
+    private static net.minecraft.network.chat.Component barText = net.minecraft.network.chat.Component.empty();
+    private static long barUntil;
+    private static final ResourceLocation BAR_BG = new ResourceLocation(JujutsuEnhancement.MODID, "textures/ui/hud_tip_text_background.png");
+
+    public static void actionBar(net.minecraft.network.chat.Component c) {
+        Minecraft mc = Minecraft.getInstance();
+        barText = c;
+        barUntil = mc.level == null ? 0 : mc.level.getGameTime() + 60;
+    }
+
+    private static void actionBarBackground(GuiGraphics g) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.options.hideGui || barText.getString().isEmpty()) return;
+        long left = barUntil - mc.level.getGameTime();
+        if (left <= 0) return;
+        float a = left >= 10 ? 1.0F : left / 10.0F;
+        int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+        int tw = mc.font.width(barText) + 12, th = 9 + 5;
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        g.setColor(1F, 1F, 1F, a);
+        g.blit(BAR_BG, w / 2 - tw / 2, h - 68 - th / 2, tw, th, 0, 0, 6, 6, 6, 6);
+        g.setColor(1F, 1F, 1F, 1F);
     }
 
     private static int frame(String prefix, int minN, int maxN, String extra) {

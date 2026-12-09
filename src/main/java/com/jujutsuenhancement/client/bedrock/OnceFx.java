@@ -38,7 +38,10 @@ public final class OnceFx {
                 else ImpactFrames.show((int) d[0]);
             }
             case "E" -> EntityAnimAuto.play((int) d[0], s, (int) d[1]);
-            case "A" -> mc.gui.setOverlayMessage(text(s), false);
+            case "A" -> {
+                mc.gui.setOverlayMessage(text(s), false);
+                com.jujutsuenhancement.client.ui.HudOverlay.actionBar(text(s));
+            }
             case "M" -> mc.player.sendSystemMessage(text(s));
             case "H" -> HudHide.apply(s);
             case "G" -> HudHide.fog(s);
