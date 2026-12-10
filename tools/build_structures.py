@@ -516,6 +516,22 @@ def snbt_of(v, raw=False):
 ENTITY_MAP = {'minecraft:villager_v2': 'minecraft:villager', 'minecraft:boat': 'minecraft:oak_boat', 'minecraft:chest_boat': 'minecraft:oak_chest_boat'}
 
 
+def npc_data(e):
+    """a dialogue NPC (minecraft:npc): its name, the text of the dialogue and the buttons with the commands they run -> a json object for the entity row"""
+    if 'Actions' not in e and 'InterativeText' not in e:
+        return None
+    acts = []
+    try:
+        raw = e.get('Actions')
+        for a in (json.loads(raw) if isinstance(raw, str) and raw.strip() else []):
+            cmds = [d.get('cmd_line', '').strip() for d in a.get('data', []) if d.get('cmd_line', '').strip()]
+            acts.append({'n': a.get('button_name', ''), 'c': cmds})
+    except Exception:
+        pass
+    name = e.get('RawtextName') or e.get('CustomName') or ''
+    return {'name': name, 'text': e.get('InterativeText') or '', 'act': acts}
+
+
 def entities(st, ox=0, oy=0, oz=0):
     out = []
     for e in st.get('entities') or []:
@@ -536,6 +552,9 @@ def entities(st, ox=0, oy=0, oz=0):
         else:
             row[0] = ENTITY_MAP.get(ident, ident)
             row.append('')
+            npc = npc_data(e)
+            if npc:
+                row.append(npc)
         out.append(row)
     return out
 

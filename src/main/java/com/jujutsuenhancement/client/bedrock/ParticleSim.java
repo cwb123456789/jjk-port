@@ -119,6 +119,23 @@ public final class ParticleSim {
         return !st.isAir() && st.isCollisionShapeFullBlock(lv, bp);
     }
 
+    /** whether the block at a point is one of the listed ids (ds: = this mod's); unknown ids never expire the particle */
+    private static boolean inBlocks(java.util.List<String> ids, double x, double y, double z) {
+        net.minecraft.client.multiplayer.ClientLevel lv = net.minecraft.client.Minecraft.getInstance().level;
+        if (lv == null) return true;
+        net.minecraft.world.level.block.Block here = lv.getBlockState(net.minecraft.core.BlockPos.containing(x, y, z)).getBlock();
+        boolean known = false;
+        for (String id : ids) {
+            net.minecraft.resources.ResourceLocation rl = id.startsWith("ds:")
+                    ? new net.minecraft.resources.ResourceLocation("jujutsuenhancement", id.substring(3))
+                    : new net.minecraft.resources.ResourceLocation(id);
+            if (!net.minecraftforge.registries.ForgeRegistries.BLOCKS.containsKey(rl)) continue;
+            known = true;
+            if (net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(rl) == here) return true;
+        }
+        return !known;
+    }
+
     public void clear() {
         started.clear();
         emitters.clear();
@@ -373,6 +390,7 @@ public final class ParticleSim {
                 p.z += p.em.mz;
             }
             p.rot += p.rotRate * dt;
+            if (worldLight && !d.expireNotInBlocks.isEmpty() && !inBlocks(d.expireNotInBlocks, p.x, p.y, p.z)) p.life = Math.min(p.life, p.age + dt);
             p.age += dt;
             while (p.nextStop < d.timelineAges.length && d.timelineAges[p.nextStop] <= p.age && d.timelineAges[p.nextStop] <= p.life) {
                 fire(p, d.timelineEvents.get(p.nextStop++));

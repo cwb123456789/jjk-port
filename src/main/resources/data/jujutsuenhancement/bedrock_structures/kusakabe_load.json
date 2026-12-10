@@ -1,1 +1,1 @@
-{"size":[1,1,1],"pal":[["minecraft:air"]],"b":[0,1],"en":[["ds:kusakabe_npc",0.362,0.0,0.477,""]]}
+{"size":[1,1,1],"pal":[["minecraft:air"]],"b":[0,1],"en":[["ds:kusakabe_npc",0.362,0.0,0.477,"",{"name":"§l日下部笃也","text":"§l你在看什么?\n\n你是来学新阴流的吗?\n如果是这样的话那你要费点功夫，做好心理准备","act":[{"n":"§l§o§b简易领域","c":["execute as @p[r=5] at @s run function kusakabe_teach"]},{"n":"§l§o§3新阴流·剑术","c":["execute as @p[r=5] at @s run function kusakabe_teach2"]},{"n":"§l§o你看起来有点弱...","c":["/tellraw @p[r=5] {\"rawtext\":[{\"text\":\"§f< §g日下部笃也 §r§f> 我知道啊\"}]}"]}]}]]}

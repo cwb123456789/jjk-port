@@ -80,6 +80,8 @@ public final class ParticleDef {
     public double restitution;
     public double collisionDrag;
     public boolean expireOnContact;
+    /** {@code particle_expire_if_not_in_blocks}: the particle ends once it is outside these blocks (ds: ids are the mod's blocks) */
+    public final List<String> expireNotInBlocks = new ArrayList<>();
     public Molang.Expr[] paramPos;
     public Molang.Expr[] paramDir;
 
@@ -232,6 +234,8 @@ public final class ParticleDef {
             d.collisionDrag = num(o.get("collision_drag"), 0);
             d.expireOnContact = o.has("expire_on_contact") && o.get("expire_on_contact").getAsBoolean();
         }
+        JsonElement eib = c.get("minecraft:particle_expire_if_not_in_blocks");
+        if (eib != null && eib.isJsonArray()) for (JsonElement b : eib.getAsJsonArray()) d.expireNotInBlocks.add(b.getAsString());
         o = c.getAsJsonObject("minecraft:particle_motion_parametric");
         if (o != null) {
             d.paramPos = exprN(o.get("relative_position"), 3, null);

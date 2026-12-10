@@ -287,6 +287,7 @@ final class Structures {
                         m.finalizeSpawn(lv, lv.getCurrentDifficultyAt(en.blockPosition()), MobSpawnType.STRUCTURE, null, null);
                         m.setPersistenceRequired();
                     }
+                    if (a.size() > 5 && a.get(5).isJsonObject()) Npcs.attach(en, a.get(5).getAsJsonObject());
                     lv.addFreshEntity(en);
                     host.track(en, McHost.dimOf(lv));
                     BedrockEntities.start(en, null);
