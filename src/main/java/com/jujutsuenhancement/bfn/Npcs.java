@@ -69,6 +69,13 @@ public final class Npcs {
         if (!(ev.getEntity() instanceof ServerPlayer sp) || ev.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
         Entity en = ev.getTarget();
         if (!en.getPersistentData().contains(KEY)) return;
+        // minecraft:interact of the NPC entities: a barrier in the hand removes the NPC ("Remove NPC")
+        if (sp.getMainHandItem().is(net.minecraft.world.item.Items.BARRIER)) {
+            en.discard();
+            ev.setCancellationResult(InteractionResult.SUCCESS);
+            ev.setCanceled(true);
+            return;
+        }
         CompoundTag t = en.getPersistentData().getCompound(KEY);
         ListTag acts = t.getList("act", 10);
         String[] labels = new String[acts.size()];
