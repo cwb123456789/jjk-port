@@ -56,6 +56,33 @@ public final class HudOverlay {
         return HudClient.fresh() && !mc.options.hideGui && mc.player != null;
     }
 
+    /**
+     * hud_screen.json draws titles with font_size "medium" (no background) instead of the vanilla 4x title; the vanilla draw is scaled
+     * down about the screen centre (estimate: medium ~ 1.6x of the normal text, vanilla title is 4x)
+     */
+    private static final float TITLE_SCALE = 0.4F;
+    private static boolean titleScaled;
+
+    @SubscribeEvent
+    public static void onTitlePre(RenderGuiOverlayEvent.Pre e) {
+        if (e.getOverlay() != VanillaGuiOverlay.TITLE_TEXT.type() || e.isCanceled()) return;
+        titleScaled = false; // a leftover from a frame whose Post never came belongs to a discarded pose stack
+        GuiGraphics g = e.getGuiGraphics();
+        float cx = e.getWindow().getGuiScaledWidth() / 2F, cy = e.getWindow().getGuiScaledHeight() / 2F;
+        g.pose().pushPose();
+        g.pose().translate(cx, cy, 0);
+        g.pose().scale(TITLE_SCALE, TITLE_SCALE, 1F);
+        g.pose().translate(-cx, -cy, 0);
+        titleScaled = true;
+    }
+
+    @SubscribeEvent(receiveCanceled = true)
+    public static void onTitlePost(RenderGuiOverlayEvent.Post e) {
+        if (e.getOverlay() != VanillaGuiOverlay.TITLE_TEXT.type() || !titleScaled) return;
+        titleScaled = false;
+        e.getGuiGraphics().pose().popPose();
+    }
+
     @SubscribeEvent
     public static void onPre(RenderGuiOverlayEvent.Pre e) {
         if (!HudClient.fresh()) return;
