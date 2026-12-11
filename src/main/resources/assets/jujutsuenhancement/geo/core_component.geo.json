@@ -1,0 +1,143 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.component",
+    "texture_width": 2,
+    "texture_height": 2,
+    "visible_bounds_width": 8,
+    "visible_bounds_height": 4,
+    "visible_bounds_offset": [
+     0,
+     1,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "body",
+     "parent": "root",
+     "pivot": [
+      0,
+      24,
+      0
+     ]
+    },
+    {
+     "name": "rightArm",
+     "parent": "root",
+     "pivot": [
+      -5,
+      22,
+      0
+     ]
+    },
+    {
+     "name": "a",
+     "parent": "rightArm",
+     "pivot": [
+      -6,
+      10,
+      -2
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -7,
+        9,
+        -3
+       ],
+       "size": [
+        2,
+        2,
+        2
+       ],
+       "inflate": 1,
+       "pivot": [
+        -6,
+        10,
+        -2
+       ],
+       "rotation": [
+        36.28567,
+        14.26008,
+        -34.74897
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          1.875,
+          1.875
+         ]
+        },
+        "east": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          1.875,
+          1.875
+         ]
+        },
+        "south": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          1.875,
+          1.875
+         ]
+        },
+        "west": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          1.875,
+          1.875
+         ]
+        },
+        "up": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          1.875,
+          1.875
+         ]
+        },
+        "down": {
+         "uv": [
+          0,
+          1.875
+         ],
+         "uv_size": [
+          1.875,
+          -1.875
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

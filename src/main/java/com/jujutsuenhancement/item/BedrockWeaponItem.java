@@ -23,7 +23,12 @@ public class BedrockWeaponItem extends BedrockItem implements GeoItem {
     private final boolean hasModel;
 
     public BedrockWeaponItem(String id, boolean hasModel, @Nullable String idleAnimation) {
-        super(new Properties().stacksTo(1));
+        this(id, hasModel, idleAnimation, 1, false);
+    }
+
+    /** a plain item of the add-on whose attachable draws a 3D model in the hand (the phone, the hairbrush...): it keeps its stack size and glint */
+    public BedrockWeaponItem(String id, boolean hasModel, @Nullable String idleAnimation, int stack, boolean foil) {
+        super(new Properties().stacksTo(stack), foil);
         this.id = id;
         this.hasModel = hasModel;
         this.idleAnimation = idleAnimation;

@@ -197,6 +197,18 @@ public final class ModItems {
     static {
         java.util.Set<String> have = new java.util.HashSet<>();
         for (RegistryObject<? extends Item> o : TAB) have.add(o.getId().getPath());
+        // the plain items whose attachable draws a 3D model in the hand: bedrock/held_items.json (tools/build_armor_assets.py)
+        java.util.Map<String, String> held = new java.util.HashMap<>();
+        try (java.io.InputStream hin = ModItems.class.getResourceAsStream("/assets/" + JujutsuEnhancement.MODID + "/bedrock/held_items.json")) {
+            if (hin != null) {
+                for (com.google.gson.JsonElement e : com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(hin, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonArray()) {
+                    com.google.gson.JsonObject o = e.getAsJsonObject();
+                    held.put(o.get("id").getAsString(), o.get("idle").isJsonNull() ? "" : o.get("idle").getAsString());
+                }
+            }
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException(ex);
+        }
         try (java.io.InputStream in = ModItems.class.getResourceAsStream("/assets/" + JujutsuEnhancement.MODID + "/bedrock/items_generic.json")) {
             if (in != null) {
                 com.google.gson.JsonArray rows = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonArray();
@@ -206,7 +218,11 @@ public final class ModItems {
                     if (have.contains(id)) continue;
                     int stack = o.get("stack").getAsInt();
                     boolean foil = o.get("foil").getAsBoolean();
-                    reg(id, () -> new BedrockItem(new Item.Properties().stacksTo(Math.max(1, Math.min(64, stack))), foil));
+                    int size = Math.max(1, Math.min(64, stack));
+                    if (held.containsKey(id)) {
+                        String idle = held.get(id).isEmpty() ? null : held.get(id);
+                        reg(id, () -> new com.jujutsuenhancement.item.BedrockWeaponItem(id, true, idle, size, foil));
+                    } else reg(id, () -> new BedrockItem(new Item.Properties().stacksTo(size), foil));
                 }
             }
         } catch (java.io.IOException ex) {
