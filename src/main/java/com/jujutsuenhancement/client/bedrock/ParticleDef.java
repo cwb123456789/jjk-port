@@ -25,6 +25,11 @@ public final class ParticleDef {
     public Molang.Expr count = Molang.constant(1);
     public Molang.Expr steadyRate = Molang.constant(1);
     public Molang.Expr steadyMax = Molang.constant(50);
+    /** {@code emitter_rate_manual}: no automatic spawning; one particle per trigger (a parent's particle / particle_with_velocity event), at most {@code manualMax} alive */
+    public boolean manual;
+    public int manualMax = 50;
+    /** {@code emitter_lifetime_expression}: the emitter spawns while {@code activation} is non-zero and {@code expiration} is zero (null = always / never) */
+    public Molang.Expr activation, expiration;
     public double activeTime = 10.0;
     public Shape shape = Shape.POINT;
     public Molang.Expr[] offset = zero3();
@@ -184,6 +189,17 @@ public final class ParticleDef {
             d.instant = false;
             d.steadyRate = expr(o.get("spawn_rate"), Molang.constant(1));
             d.steadyMax = expr(o.get("max_particles"), Molang.constant(50));
+        }
+        o = c.getAsJsonObject("minecraft:emitter_rate_manual");
+        if (o != null) {
+            d.manual = true;
+            d.instant = false;
+            d.manualMax = (int) num(o.get("max_particles"), 50.0);
+        }
+        o = c.getAsJsonObject("minecraft:emitter_lifetime_expression");
+        if (o != null) {
+            if (o.has("activation_expression")) d.activation = expr(o.get("activation_expression"), Molang.constant(1));
+            if (o.has("expiration_expression")) d.expiration = expr(o.get("expiration_expression"), Molang.constant(0));
         }
         o = c.getAsJsonObject("minecraft:emitter_lifetime_once");
         if (o != null) d.activeTime = num(o.get("active_time"), 10.0);
@@ -365,7 +381,12 @@ public final class ParticleDef {
         if (ev == null || !ev.isJsonObject()) return;
         JsonObject o = ev.getAsJsonObject();
         JsonObject pf = o.getAsJsonObject("particle_effect");
-        if (pf != null && pf.has("effect")) out.add(pf.get("effect").getAsString());
+        if (pf != null && pf.has("effect")) {
+            // \u0001V / \u0001P: the effect is spawned as a particle (of a manual emitter) that inherits the trigger's velocity / not
+            String ty = pf.has("type") ? pf.get("type").getAsString() : "emitter";
+            String pre = ty.equals("particle_with_velocity") ? "\u0001V" : ty.equals("particle") ? "\u0001P" : "";
+            out.add(pre + pf.get("effect").getAsString());
+        }
         JsonElement seq = o.get("sequence");
         if (seq != null && seq.isJsonArray()) for (JsonElement x : seq.getAsJsonArray()) collectEffects(x, out);
     }

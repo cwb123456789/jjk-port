@@ -31,6 +31,9 @@ public final class ParticleSim {
         final double lifetime;
         final double[] rnd = new double[4];
         boolean burstDone;
+        /** a manual emitter has been triggered once; {@code pv*} is the triggering particle's velocity (particle_with_velocity) */
+        boolean trigger, hasPv;
+        double pvx, pvy, pvz;
         double acc;
         int alive;
 
@@ -273,6 +276,17 @@ public final class ParticleSim {
         p.vx = p.dx * sp;
         p.vy = p.dy * sp;
         p.vz = p.dz * sp;
+        if (e.hasPv) {
+            double pl = Math.sqrt(e.pvx * e.pvx + e.pvy * e.pvy + e.pvz * e.pvz);
+            if (pl > 1e-9) {
+                p.vx = e.pvx;
+                p.vy = e.pvy;
+                p.vz = e.pvz;
+                p.dx = e.pvx / pl;
+                p.dy = e.pvy / pl;
+                p.dz = e.pvz / pl;
+            }
+        }
         p.rot = d.spinRotation.eval(ctx);
         p.rotRate = d.spinRate.eval(ctx);
         particles.add(p);
@@ -288,8 +302,21 @@ public final class ParticleSim {
             List<String> effects = p.def.events.get(n);
             if (effects == null) continue;
             for (String eff : effects) {
+                boolean pv = eff.startsWith("\u0001V"), pt = eff.startsWith("\u0001P");
+                if (pv || pt) eff = eff.substring(2);
                 ParticleDef child = BedrockAssets.get(eff.contains(":") ? eff.substring(eff.indexOf(':') + 1) : eff);
-                if (child != null) started.add(new Emitter(child, p.x, p.y, p.z, yaw));
+                if (child == null) continue;
+                Emitter ne = new Emitter(child, p.x, p.y, p.z, yaw);
+                if (child.manual && (pv || pt)) {
+                    ne.trigger = true;
+                    if (pv) {
+                        ne.hasPv = true;
+                        ne.pvx = p.vx;
+                        ne.pvy = p.vy;
+                        ne.pvz = p.vz;
+                    }
+                }
+                started.add(ne);
             }
         }
     }
@@ -318,7 +345,16 @@ public final class ParticleSim {
                     }
                 }
             }
-            if (d.instant) {
+            fillEmitterCtx(e);
+            boolean gate = (d.activation == null || d.activation.eval(ctx) != 0.0) && (d.expiration == null || d.expiration.eval(ctx) == 0.0);
+            if (d.manual) {
+                if (e.trigger) {
+                    e.trigger = false;
+                    if (e.alive < d.manualMax) spawnParticle(e);
+                }
+            } else if (!gate) {
+                // emitter_lifetime_expression: not active (yet / any more): nothing spawns, the age keeps running
+            } else if (d.instant) {
                 if (!e.burstDone) {
                     e.burstDone = true;
                     fillEmitterCtx(e);
@@ -403,7 +439,7 @@ public final class ParticleSim {
         }
         emitters.addAll(started);
         started.clear();
-        emitters.removeIf(e -> e.age >= e.lifetime && e.alive <= 0 && (!e.def.instant || e.burstDone));
+        emitters.removeIf(e -> e.age >= e.lifetime && e.alive <= 0 && (!e.def.instant || e.burstDone || e.def.activation != null || e.def.expiration != null));
     }
 
     // ------------------------------------------------------------------ geometry

@@ -240,6 +240,27 @@ public final class BfnRuntime {
         if (++ticks % 200 == 0) data.setDirty();
     }
 
+    /** the "why can't I act" block: engine state, tags, non-zero scores, effects and the held item of a player */
+    static String whyText(net.minecraft.server.level.ServerPlayer player) {
+        StringBuilder sb = new StringBuilder("引擎:" + (enabled ? "开" : "关") + " 创造=" + player.isCreative()
+                + String.format(" 上一刻%.2fms 预算余量%d/400000 未支持命令%d种", lastCost / 1e6, lastLeft, host == null ? -1 : host.missing.size()));
+        sb.append("\n标签: ").append(String.join(",", new java.util.TreeSet<>(player.getTags())));
+        if (host != null) {
+            String key = new McEnt(player, McHost.dimOf(player.level())).key();
+            sb.append("\n分数:");
+            java.util.TreeMap<String, Integer> nz = new java.util.TreeMap<>();
+            for (String o : host.scores().objectiveNames()) {
+                Integer v = host.scores().get(o, key);
+                if (v != null && v != 0) nz.put(o, v);
+            }
+            for (var en : nz.entrySet()) sb.append(" ").append(en.getKey()).append("=").append(en.getValue());
+        }
+        sb.append("\n效果:");
+        for (var ef : player.getActiveEffects()) sb.append(" ").append(ef.getEffect().getDescriptionId().replace("effect.minecraft.", "")).append("x").append(ef.getAmplifier()).append("/").append(ef.getDuration() / 20).append("s");
+        sb.append("\n手持: ").append(bedrockItem(player.getMainHandItem()));
+        return sb.toString();
+    }
+
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("jje").requires(s -> s.hasPermission(2)).then(Commands.literal("bfn")
@@ -261,26 +282,40 @@ public final class BfnRuntime {
                 }))
                 .then(Commands.literal("why").executes(c -> {
                     // one block that shows what keeps the caller from acting: tags, non-zero scores, effects, engine state
-                    var player = c.getSource().getPlayerOrException();
-                    StringBuilder sb = new StringBuilder("引擎:" + (enabled ? "开" : "关") + " 创造=" + player.isCreative()
-                            + String.format(" 上一刻%.2fms 预算余量%d/400000 未支持命令%d种", lastCost / 1e6, lastLeft, host == null ? -1 : host.missing.size()));
-                    sb.append("\n标签: ").append(String.join(",", new java.util.TreeSet<>(player.getTags())));
-                    if (host != null) {
-                        String key = new McEnt(player, McHost.dimOf(player.level())).key();
-                        sb.append("\n分数:");
-                        java.util.TreeMap<String, Integer> nz = new java.util.TreeMap<>();
-                        for (String o : host.scores().objectiveNames()) {
-                            Integer v = host.scores().get(o, key);
-                            if (v != null && v != 0) nz.put(o, v);
-                        }
-                        for (var en : nz.entrySet()) sb.append(" ").append(en.getKey()).append("=").append(en.getValue());
-                    }
-                    sb.append("\n效果:");
-                    for (var ef : player.getActiveEffects()) sb.append(" ").append(ef.getEffect().getDescriptionId().replace("effect.minecraft.", "")).append("x").append(ef.getAmplifier()).append("/").append(ef.getDuration() / 20).append("s");
-                    sb.append("\n手持: ").append(bedrockItem(player.getMainHandItem()));
-                    String out = sb.toString();
+                    String out = whyText(c.getSource().getPlayerOrException());
                     LOGGER.info("[bfn why]\n{}", out);
                     c.getSource().sendSuccess(() -> Component.literal(out), false);
+                    return 1;
+                }))
+                .then(Commands.literal("report").executes(c -> {
+                    // everything worth sending back after a test, in one file next to the game's logs
+                    var player = c.getSource().getPlayerOrException();
+                    StringBuilder sb = new StringBuilder("jujutsuenhancement bfn report ").append(java.time.LocalDateTime.now()).append("\n\n");
+                    sb.append(whyText(player)).append("\n\n");
+                    sb.append("未支持命令（全部）:\n");
+                    if (host != null) {
+                        List<Map.Entry<String, Integer>> es = new ArrayList<>(host.missing.entrySet());
+                        es.sort((x, y) -> y.getValue() - x.getValue());
+                        for (Map.Entry<String, Integer> en : es) sb.append("  ").append(en.getKey()).append(" x").append(en.getValue()).append("\n");
+                        if (es.isEmpty()) sb.append("  (无)\n");
+                    }
+                    sb.append("\n附近实体(32格内): ");
+                    java.util.TreeMap<String, Integer> near = new java.util.TreeMap<>();
+                    for (var en : player.level().getEntities(player, player.getBoundingBox().inflate(32))) {
+                        String k = en instanceof BfnEntity be ? be.bid() : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(en.getType()).toString();
+                        near.merge(k, 1, Integer::sum);
+                    }
+                    sb.append(near).append("\n");
+                    sb.append("位置: ").append(player.blockPosition().toShortString()).append(" 维度: ").append(player.level().dimension().location()).append("\n");
+                    try {
+                        java.nio.file.Path dir = net.minecraftforge.fml.loading.FMLPaths.GAMEDIR.get().resolve("logs");
+                        java.nio.file.Files.createDirectories(dir);
+                        java.nio.file.Path f = dir.resolve("jje-bfn-report.txt");
+                        java.nio.file.Files.writeString(f, sb.toString());
+                        c.getSource().sendSuccess(() -> Component.literal("已写入 " + f.toAbsolutePath() + " （把这个文件和 latest.log 一起发给我）"), false);
+                    } catch (Exception ex) {
+                        c.getSource().sendFailure(Component.literal("写文件失败: " + ex));
+                    }
                     return 1;
                 }))
                 .then(Commands.literal("missing").executes(c -> {
