@@ -28,6 +28,9 @@ final class OutfitLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
         super(parent);
     }
 
+    /** how much larger than the worn armour an outfit is drawn (keeps it off the skin's surface) */
+    static final float GROW = 1.03F;
+
     @Override
     public void render(PoseStack ps, MultiBufferSource buf, int light, AbstractClientPlayer p, float limb, float limbAmt, float pt,
                        float age, float yaw, float pitch) {
@@ -41,7 +44,16 @@ final class OutfitLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Ab
             HumanoidModel<?> base = getParentModel();
             HumanoidModel<?> model = IClientItemExtensions.of(stack).getHumanoidArmorModel(p, stack, SLOTS[i], base);
             if (model == null || model == base) continue;
-            model.renderToBuffer(ps, buf.getBuffer(RenderType.armorCutoutNoCull(BLANK)), light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            // a skin is not as slim as the vanilla body the armour geometry is made for: the outfit is drawn slightly larger about the body's middle
+            ps.pushPose();
+            ps.translate(0.0F, 0.75F, 0.0F);
+            ps.scale(GROW, GROW, GROW);
+            ps.translate(0.0F, -0.75F, 0.0F);
+            try {
+                model.renderToBuffer(ps, buf.getBuffer(RenderType.armorCutoutNoCull(BLANK)), light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            } finally {
+                ps.popPose();
+            }
         }
     }
 }

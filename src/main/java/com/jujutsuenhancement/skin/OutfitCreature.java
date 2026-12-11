@@ -40,7 +40,15 @@ final class OutfitCreature {
                 ItemStack stack = new ItemStack(armor);
                 HumanoidModel<?> m = CreatureArmor.model(ids[i], e, stack, SLOTS[i], model);
                 if (m == null || m == model) continue;
-                m.renderToBuffer(ps, buf.getBuffer(RenderType.armorCutoutNoCull(BLANK)), light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                ps.pushPose();
+                ps.translate(0.0F, 0.75F, 0.0F);
+                ps.scale(OutfitLayer.GROW, OutfitLayer.GROW, OutfitLayer.GROW);
+                ps.translate(0.0F, -0.75F, 0.0F);
+                try {
+                    m.renderToBuffer(ps, buf.getBuffer(RenderType.armorCutoutNoCull(BLANK)), light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+                } finally {
+                    ps.popPose();
+                }
             }
         } catch (RuntimeException ex) {
             // an outfit that cannot be drawn on this creature is skipped
