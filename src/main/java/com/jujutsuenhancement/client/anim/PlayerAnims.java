@@ -115,7 +115,8 @@ public final class PlayerAnims {
     public static void start(int entityId, String name, int idleBlock) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        if (name.isEmpty()) {   // the CG was stopped (咒术替换): the player is free again
+        // the vanilla Bedrock animation that holds no pose at all: playing it takes the entity out of whatever the add-on had it play
+        if (name.isEmpty() || name.equals("armor_stand.no_pose")) {   // the CG was stopped (咒术替换): the player is free again
             PLAYING.remove(entityId);
             IDLE_AT.remove(entityId);
             return;
