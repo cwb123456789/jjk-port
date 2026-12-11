@@ -186,6 +186,44 @@ def weapons(bp):
     return [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(bp, 'items', 'weps', '*.json')))]
 
 
+# geometries of attachables that other classes already draw (fists, the book) or that draw nothing
+NO_HELD_GEO = {'geometry.fist', 'geometry.air', 'geometry.nothing', 'geometry.book'}
+
+
+def held_extras(src, bp, known):
+    """[(id, geometry)] of the plain items (items_generic) whose attachable has a 3D model: the phone, the hairbrush, the keycard...
+    The addon draws them in the hand like the cursed tools, so they are exported the same way and registered as held models."""
+    items = set()
+    for f in glob.glob(os.path.join(bp, 'items', '**', '*.json'), recursive=True):
+        try:
+            items.add(load(f)['minecraft:item']['description']['identifier'].split(':', 1)[1])
+        except Exception:
+            continue
+    out = []
+    seen = set()
+    for pack in PACKS:
+        for f in sorted(glob.glob(os.path.join(src, pack, '**', '*.json'), recursive=True)):
+            norm = f.replace('\\', '/')
+            if 'attachables/' not in norm and 'attachable/' not in norm:
+                continue
+            try:
+                a = load(f).get('minecraft:attachable')
+            except Exception:
+                continue
+            if not a or not a['description']['identifier'].startswith('ds:'):
+                continue
+            ident = a['description']['identifier'][3:]
+            gid = (a['description'].get('geometry') or {}).get('default')
+            if ident in seen or ident in known or ident not in items or not gid or gid in NO_HELD_GEO:
+                continue
+            geo = geometry(src, gid)[1]
+            if geo is None or not any(b.get('cubes') for b in geo['bones']):
+                continue
+            seen.add(ident)
+            out.append(ident)
+    return out
+
+
 def main(src, dst, bp=None):
     for d in ('geo', 'animations', os.path.join('textures', 'armor')):
         os.makedirs(os.path.join(dst, d), exist_ok=True)
@@ -213,6 +251,15 @@ def main(src, dst, bp=None):
                           'enchantability': (ench or {}).get('value', 0), 'idle': idle, 'model': has_model})
             if has_model and ident not in ids:
                 ids.append(ident)
+    htable = []
+    if bp:
+        known = set(ids) | {r['id'] for r in wtable} | {r['id'] for r in table}
+        for ident in held_extras(src, bp, known):
+            desc = attachable(src, ident)
+            animate = [k for e in (desc.get('scripts') or {}).get('animate', []) for k in (e if isinstance(e, dict) else {e: 1})]
+            idle = (desc.get('animations') or {}).get('idle') if 'idle' in animate else None
+            htable.append({'id': ident, 'model': True, 'idle': idle})
+            ids.append(ident)
     for ident in ids:
         desc = attachable(src, ident)
         if desc is None:
@@ -232,7 +279,7 @@ def main(src, dst, bp=None):
         else:
             shutil.copyfile(tex, os.path.join(dst, 'textures', 'armor', ident + '.png'))
         anims = animations(src, set((desc.get('animations') or {}).values()))
-        for row in table + wtable:
+        for row in table + wtable + htable:
             if row['id'] == ident and row['idle'] not in anims:
                 row['idle'] = None   # the attachable names an animation that no file of the addon defines: nothing plays
         with open(os.path.join(dst, 'animations', ident + '.animation.json'), 'w', encoding='utf-8') as fh:
@@ -243,6 +290,8 @@ def main(src, dst, bp=None):
             json.dump(table, fh, ensure_ascii=False, separators=(',', ':'))
         with open(os.path.join(dst, 'bedrock', 'weapons.json'), 'w', encoding='utf-8') as fh:
             json.dump(wtable, fh, ensure_ascii=False, separators=(',', ':'))
+        with open(os.path.join(dst, 'bedrock', 'held_items.json'), 'w', encoding='utf-8') as fh:
+            json.dump(htable, fh, ensure_ascii=False, separators=(',', ':'))
 
 
 if __name__ == '__main__':
