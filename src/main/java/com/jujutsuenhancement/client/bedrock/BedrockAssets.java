@@ -45,8 +45,21 @@ public final class BedrockAssets {
         return def;
     }
 
+    private static final java.util.Map<ResourceLocation, Boolean> PRESENT = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final ResourceLocation TRANSPARENT = new ResourceLocation(JujutsuEnhancement.MODID, "textures/item/blank.png");
+
+    /**
+     * A texture the pack names but does not contain (the add-on has such entries, e.g. textures/entity/air) is not drawn by Bedrock;
+     * Java would draw the purple-black missing texture, so a fully transparent one stands in.
+     */
+    public static ResourceLocation orTransparent(ResourceLocation loc) {
+        boolean ok = PRESENT.computeIfAbsent(loc, l -> Minecraft.getInstance().getResourceManager().getResource(l).isPresent());
+        return ok ? loc : TRANSPARENT;
+    }
+
     /** Drops everything so that a resource reload picks up changes. */
     public static void clear() {
+        PRESENT.clear();
         DEFS.clear();
         TEXTURES.clear();
     }
@@ -55,7 +68,7 @@ public final class BedrockAssets {
         ResourceLocation loc = TEXTURES.get(def);
         if (loc == null) {
             String path = def.texture.startsWith("textures/") ? def.texture.substring("textures/".length()) : def.texture;
-            loc = new ResourceLocation(JujutsuEnhancement.MODID, "textures/bedrock/" + path + ".png");
+            loc = orTransparent(new ResourceLocation(JujutsuEnhancement.MODID, "textures/bedrock/" + path + ".png"));
             try {
                 AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(loc);
                 // Bedrock samples particle textures with linear filtering.

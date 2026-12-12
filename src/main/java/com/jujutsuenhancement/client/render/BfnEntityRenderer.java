@@ -36,7 +36,7 @@ public final class BfnEntityRenderer extends EntityRenderer<BfnEntity> {
         String t = d.tex().get("default");
         if (t == null && !d.tex().isEmpty()) t = d.tex().values().iterator().next();
         if (t == null || !t.startsWith("textures/")) return new ResourceLocation("minecraft", "textures/misc/white.png");
-        return new ResourceLocation(JujutsuEnhancement.MODID, "textures/bedrock/" + t.substring("textures/".length()) + ".png");
+        return com.jujutsuenhancement.client.bedrock.BedrockAssets.orTransparent(new ResourceLocation(JujutsuEnhancement.MODID, "textures/bedrock/" + t.substring("textures/".length()) + ".png"));
     }
 
     @Override
@@ -138,6 +138,6 @@ public final class BfnEntityRenderer extends EntityRenderer<BfnEntity> {
 
     private static ResourceLocation texturePath(String t) {
         if (t == null || !t.startsWith("textures/")) return new ResourceLocation("minecraft", "textures/misc/white.png");
-        return new ResourceLocation(JujutsuEnhancement.MODID, "textures/bedrock/" + t.substring("textures/".length()) + ".png");
+        return com.jujutsuenhancement.client.bedrock.BedrockAssets.orTransparent(new ResourceLocation(JujutsuEnhancement.MODID, "textures/bedrock/" + t.substring("textures/".length()) + ".png"));
     }
 }
