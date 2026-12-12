@@ -32,7 +32,8 @@ public final class ClientReport {
             } catch (Throwable t) {
                 msg = "写入失败: " + t;
             }
-            c.getSource().sendSuccess(() -> Component.literal(msg), false);
+            final String shown = msg;
+            c.getSource().sendSuccess(() -> Component.literal(shown), false);
             return Command.SINGLE_SUCCESS;
         })));
     }
