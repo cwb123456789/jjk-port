@@ -56,6 +56,9 @@ public final class BedrockRenderTypes extends RenderStateShard {
 
     /** true when the main render target has a stencil buffer (the materials above need it) */
     public static void enableStencil() {
+        // the stencil buffer of the main target is opt-in (-Djje.stencil=true): on GLES translation layers (MobileGlues, gl4es) re-creating the
+        // target with a stencil attachment leaves the 3D view clipped to a small rectangle (black screen)
+        if (!Boolean.getBoolean("jje.stencil")) return;
         try {
             net.minecraft.client.Minecraft.getInstance().getMainRenderTarget().enableStencil();
         } catch (Throwable ignored) {
@@ -110,7 +113,7 @@ public final class BedrockRenderTypes extends RenderStateShard {
                 RenderSystem.enableCull();
             }
         });
-        if (s.stencil()) {
+        if (s.stencil() && Boolean.getBoolean("jje.stencil")) {
             b.setLayeringState(new RenderStateShard.LayeringStateShard("bedrock_stencil_" + name, () -> {
                 GL11.glEnable(GL11.GL_STENCIL_TEST);
                 GL20.glStencilFuncSeparate(GL11.GL_FRONT, s.frontFunc(), s.ref(), s.mask());

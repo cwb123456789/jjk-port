@@ -146,6 +146,10 @@ public final class HudOverlay {
             if (v + b.rowH > b.texH) continue;
             double sx = b.w / b.regW, sy = b.h / b.rowH;
             double x = cx + b.ox - b.w / 2, y = cy + b.oy - b.h / 2;
+            // snap to whole screen pixels: a fractional position makes the bilinear sampling smear the bar
+            double gs = Minecraft.getInstance().getWindow().getGuiScale();
+            x = Math.round(x * gs) / gs;
+            y = Math.round(y * gs) / gs;
             var ps = g.pose();
             ps.pushPose();
             ps.translate(x, y, 0);
